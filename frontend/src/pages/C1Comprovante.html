@@ -1,0 +1,58 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <a [routerLink]="voltar().rota" class="inline-flex items-center gap-1 text-sm font-medium text-primary-hover hover:underline">
+        <mat-icon class="icon-sm" svgIcon="arrow_back" aria-hidden="true" />
+        {{ voltar().rotulo }}
+      </a>
+      <h1 class="page-title mt-2">Comprovante</h1>
+    </div>
+  </header>
+
+  @if (documento(); as doc) {
+    @if (temDevolucao()) {
+      <nav class="tabs mx-auto w-full max-w-md" aria-label="Qual comprovante">
+        @for (aba of abas; track aba.tipo) {
+          <a
+            [routerLink]="[base(), aba.tipo, emprestimoId()]"
+            replaceUrl
+            class="tab flex-1 justify-center"
+            [class.tab-active]="tipo() === aba.tipo"
+            [attr.aria-current]="tipo() === aba.tipo ? 'page' : null"
+          >
+            {{ aba.rotulo }}
+          </a>
+        }
+      </nav>
+    }
+
+    <app-comprovante-cartao [documento]="doc" />
+
+    <div class="mx-auto flex w-full max-w-md flex-col gap-2 sm:flex-row">
+      <button type="button" (click)="comprovantes.imprimir()" class="btn btn-primary w-full sm:w-auto sm:flex-1">
+        <mat-icon class="icon-sm" svgIcon="print" aria-hidden="true" />
+        Imprimir
+      </button>
+      <button type="button" (click)="comprovantes.baixar(doc)" [disabled]="comprovantes.gerando()" class="btn btn-secondary w-full sm:w-auto sm:flex-1">
+        <mat-icon class="icon-sm" svgIcon="picture_as_pdf" aria-hidden="true" />
+        {{ comprovantes.gerando() ? 'Gerando PDF...' : 'Baixar PDF' }}
+      </button>
+    </div>
+    @if (comprovantes.erro()) {
+      <p class="alert alert-danger mx-auto w-full max-w-md" role="alert">{{ comprovantes.erro() }}</p>
+    }
+  } @else {
+    <div class="card empty">
+      <mat-icon class="icon-xl" svgIcon="receipt_long" />
+      <p class="empty-title">Comprovante não encontrado</p>
+      <p class="empty-text">
+        @if (emprestimo() && tipo() === 'devolucao') {
+          O comprovante de devolução aparece depois que o item voltar.
+        } @else {
+          Confira o endereço ou abra o comprovante pela lista.
+        }
+      </p>
+      <a [routerLink]="voltar().rota" class="btn btn-secondary btn-sm mt-2">{{ voltar().rotulo }}</a>
+    </div>
+  }
+</div>

@@ -1,0 +1,84 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Usuários</h1>
+      <p class="page-subtitle">Abra uma pessoa para ver o histórico dela.</p>
+    </div>
+    <div class="input-group w-full sm:w-80">
+      <mat-icon class="icon-sm" svgIcon="search" />
+      <input
+        type="search"
+        class="input"
+        [value]="termoBusca()"
+        (input)="termoBusca.set($any($event.target).value)"
+        placeholder="Nome, e-mail ou matrícula"
+        aria-label="Buscar usuário"
+      />
+    </div>
+  </header>
+
+  @if (store.contasPendentesCount() > 0) {
+    <a routerLink="/painel/contas" class="card flex items-center gap-3 border-primary bg-brand-soft px-5 py-3.5 text-primary-strong transition-colors hover:bg-surface">
+      <mat-icon class="icon-sm" svgIcon="how_to_reg" />
+      <span class="flex-1 text-sm font-medium">
+        {{ store.contasPendentesCount() === 1 ? '1 cadastro aguarda' : store.contasPendentesCount() + ' cadastros aguardam' }} aprovação
+      </span>
+      <span class="text-sm font-medium">Revisar</span>
+      <mat-icon class="icon-sm" svgIcon="chevron_right" />
+    </a>
+  }
+
+  <div class="sem-rolagem -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filtrar por situação">
+    @for (opcao of opcoesStatus(); track opcao.valor) {
+      <button
+        type="button"
+        (click)="filtroStatus.set(opcao.valor)"
+        class="chip shrink-0"
+        [class.chip-active]="filtroStatus() === opcao.valor"
+        [attr.aria-pressed]="filtroStatus() === opcao.valor"
+      >
+        {{ opcao.rotulo }}
+        <span class="font-mono text-xs">{{ opcao.total }}</span>
+      </button>
+    }
+  </div>
+
+  <section class="card overflow-hidden">
+    @if (usuariosFiltrados().length > 0) {
+      <ul class="divide-y divide-border">
+        @for (user of usuariosFiltrados(); track user.id) {
+          <li>
+            <a
+              [routerLink]="['/painel/usuarios', user.id]"
+              class="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-bg sm:px-5"
+            >
+              <span class="avatar size-10 text-sm">{{ getIniciais(user.nome) }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-medium">{{ user.nome }}</span>
+                <span class="block truncate text-xs text-text-muted">
+                  @if (user.status === 'suspensa' && user.suspensoAte) {
+                    Suspensa até {{ formatarData(user.suspensoAte) }}{{ user.restricaoManual ? ' · ' + user.restricaoManual.motivo : '' }}
+                  } @else if (user.status === 'bloqueada') {
+                    {{ user.restricaoManual ? 'Bloqueada: ' + user.restricaoManual.motivo : 'Bloqueada por atraso' }}
+                  } @else {
+                    {{ user.email }}
+                  }
+                </span>
+              </span>
+              <span class="hidden w-32 sm:block"><span class="tag">{{ user.matricula }}</span></span>
+              <span class="hidden w-28 text-sm text-text-muted md:block">{{ rotuloPerfil(user.perfil) }}</span>
+              <app-status-badge [status]="user.status" />
+            </a>
+          </li>
+        }
+      </ul>
+      <p class="border-t border-border px-5 py-3 text-xs text-text-muted">{{ usuariosFiltrados().length }} de {{ store.usuarios().length }} pessoas</p>
+    } @else {
+      <div class="empty">
+        <mat-icon class="icon-xl" svgIcon="person_search" />
+        <p class="empty-title">Ninguém encontrado</p>
+        <p class="empty-text">Tente outro nome ou matrícula.</p>
+      </div>
+    }
+  </section>
+</div>

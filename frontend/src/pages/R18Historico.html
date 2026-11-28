@@ -1,0 +1,135 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Histórico</h1>
+      <p class="page-subtitle">
+        O caminho de cada pedido: pedido, aprovação, retirada, devolução e o que houve com o item. O PDF leva os filtros que estão na tela. Quem fez cada ação fica em
+        <a routerLink="/painel/relatorios" [queryParams]="{aba: 'auditoria'}" class="font-medium text-primary-hover hover:underline">Relatórios › Auditoria</a>.
+      </p>
+    </div>
+  </header>
+
+  <!-- Filtros sempre visíveis: período, pessoa e busca; situação em chips com a quantidade -->
+  <section class="flex flex-col gap-3" aria-label="Filtros do histórico">
+    <div class="grid gap-3 sm:grid-cols-[auto_1fr_1fr] sm:items-end">
+      <div class="field">
+        <span id="rotulo-periodo-hist" class="label">Período</span>
+        <div class="flex gap-1 self-start rounded-full border border-border bg-surface p-1" role="group" aria-labelledby="rotulo-periodo-hist">
+          @for (p of periodos; track p.valor) {
+            <button
+              type="button"
+              (click)="periodo.set(p.valor)"
+              class="h-8 whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors"
+              [class]="periodo() === p.valor ? 'bg-brand-soft text-primary-strong' : 'text-text-muted hover:text-text'"
+              [attr.aria-pressed]="periodo() === p.valor"
+            >
+              {{ p.rotulo }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="field">
+        <label for="hist-pessoa" class="label">Pessoa</label>
+        <select id="hist-pessoa" class="select" [value]="pessoaId()" (change)="pessoaId.set($any($event.target).value)">
+          <option value="">Todas as pessoas</option>
+          @for (p of pessoas(); track p.id) {
+            <option [value]="p.id">{{ p.nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="hist-busca" class="label">Item ou patrimônio</label>
+        <div class="input-group">
+          <mat-icon class="icon-sm" svgIcon="search" />
+          <input id="hist-busca" type="search" class="input" [value]="busca()" (input)="busca.set($any($event.target).value)" placeholder="Buscar" />
+        </div>
+      </div>
+    </div>
+
+    <div class="sem-rolagem -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Situação">
+      @for (g of grupos(); track g.valor) {
+        <button type="button" (click)="grupo.set(g.valor)" class="chip shrink-0" [class.chip-active]="grupo() === g.valor" [attr.aria-pressed]="grupo() === g.valor">
+          {{ g.rotulo }}
+          <span class="font-mono text-xs">{{ g.total }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="card overflow-hidden" aria-labelledby="titulo-pedidos-hist">
+    <div class="card-header">
+      <h2 id="titulo-pedidos-hist" class="card-title">Pedidos</h2>
+      <span class="flex items-center gap-3 text-sm text-text-muted">
+        {{ filtradas().length }} {{ filtradas().length === 1 ? 'registro' : 'registros' }}
+        @if (filtrosAtivos()) {
+          <button type="button" (click)="limparFiltros()" class="font-medium text-primary-hover hover:underline">Limpar filtros</button>
+        }
+        <button type="button" (click)="baixarPdf()" class="btn btn-secondary btn-sm" [disabled]="gerandoPdf() || filtradas().length === 0">
+          <mat-icon class="icon-sm" svgIcon="picture_as_pdf" aria-hidden="true" />
+          {{ gerandoPdf() ? 'Gerando PDF...' : 'Baixar PDF' }}
+        </button>
+      </span>
+    </div>
+    @if (erroPdf()) {
+      <p class="alert alert-danger m-4" role="alert">{{ erroPdf() }}</p>
+    }
+    @if (visiveis().length > 0) {
+      <ul class="divide-y divide-border">
+        @for (l of visiveis(); track l.id) {
+          <!-- Abaixo de lg: pessoa e situação na primeira linha, etapas embaixo; em lg, três colunas -->
+          <li class="flex flex-col gap-3 px-5 py-4 sm:px-6 lg:flex-row lg:items-start lg:gap-6">
+            <div class="flex items-start justify-between gap-3 lg:w-60 lg:shrink-0">
+              <div class="min-w-0">
+                <a [routerLink]="['/painel/usuarios', l.pessoaId]" class="font-medium hover:underline">{{ l.pessoa }}</a>
+                <p class="mt-0.5 text-sm">
+                  <a [routerLink]="['/painel/inventario', l.itemId]" class="hover:underline">{{ l.item }}</a>
+                  <span class="font-mono text-xs text-text-muted"> {{ l.patrimonio }}</span>
+                </p>
+              </div>
+              <span class="shrink-0 lg:hidden"><app-status-badge [status]="l.situacao" /></span>
+            </div>
+            <ol class="flex min-w-0 flex-1 flex-col gap-1 text-sm" aria-label="Etapas">
+              @for (e of l.etapas; track $index) {
+                <li class="flex gap-2">
+                  <span class="w-20 shrink-0 tabular-nums text-text-muted">{{ formatarData(e.data) }}</span>
+                  <span>
+                    <span class="font-medium">{{ e.rotulo }}</span>
+                    @if (e.observacao) {
+                      <span class="text-text-muted"> · {{ e.observacao }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ol>
+            <div class="flex shrink-0 items-center gap-3 lg:flex-col lg:items-end lg:gap-2">
+              <span class="hidden lg:block"><app-status-badge [status]="l.situacao" /></span>
+              @if (l.emprestimoId) {
+                <a
+                  [routerLink]="['/painel/comprovante', l.devolvido ? 'devolucao' : 'retirada', l.emprestimoId]"
+                  class="inline-flex items-center gap-1 text-sm font-medium text-primary-hover hover:underline"
+                  [attr.aria-label]="'Comprovante: ' + l.item + ', ' + l.pessoa"
+                >
+                  <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
+                  Comprovante
+                </a>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      @if (filtradas().length > visiveis().length) {
+        <div class="border-t border-border px-5 py-3 sm:px-6">
+          <button type="button" (click)="limite.set(limite() + 20)" class="btn btn-ghost btn-sm">
+            Mostrar mais ({{ filtradas().length - visiveis().length }})
+          </button>
+        </div>
+      }
+    } @else {
+      <div class="empty">
+        <mat-icon class="icon-xl" svgIcon="manage_search" />
+        <p class="empty-title">Nenhum pedido encontrado</p>
+        <p class="empty-text">Tente outro período ou limpe os filtros.</p>
+      </div>
+    }
+  </section>
+</div>

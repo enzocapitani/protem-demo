@@ -1,0 +1,131 @@
+<div class="page max-w-5xl">
+  <a [routerLink]="modoEdicao() ? ['/painel/inventario', itemId()] : ['/painel/inventario']" class="back-link">
+    <mat-icon class="icon-sm" svgIcon="arrow_back" />
+    {{ modoEdicao() ? 'Ficha do item' : 'Inventário' }}
+  </a>
+
+  <header>
+    <h1 class="page-title">{{ modoEdicao() ? 'Editar item' : 'Novo item' }}</h1>
+    <p class="page-subtitle">
+      {{ modoEdicao() ? 'Atualize as informações do equipamento.' : 'Cadastre um equipamento no acervo. O código QR é gerado automaticamente.' }}
+    </p>
+  </header>
+
+  @if (erroValidacao()) {
+    <div role="alert" class="alert alert-danger">
+      <mat-icon class="icon-sm" svgIcon="error_outline" />
+      <p class="flex-1">{{ erroValidacao() }}</p>
+      <button type="button" (click)="erroValidacao.set(null)" class="btn-icon size-8" aria-label="Fechar aviso">
+        <mat-icon class="icon-sm" svgIcon="close" />
+      </button>
+    </div>
+  }
+
+  <form (submit)="salvar($event)" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]" novalidate>
+    <section class="card card-pad flex flex-col gap-5">
+      <div class="field">
+        <label for="nome" class="label">Nome</label>
+        <input
+          id="nome"
+          type="text"
+          class="input"
+          [value]="nome()"
+          (input)="nome.set($any($event.target).value)"
+          placeholder="Projetor Epson PowerLite X49"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="descricao" class="label">Descrição <span class="font-normal text-text-muted">(opcional)</span></label>
+        <textarea
+          id="descricao"
+          rows="4"
+          class="textarea"
+          [value]="descricao()"
+          (input)="descricao.set($any($event.target).value)"
+          placeholder="Detalhes técnicos, acessórios que acompanham, cuidados de uso..."
+        ></textarea>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div class="field">
+          <label for="categoria" class="label">Categoria</label>
+          <select id="categoria" class="select" [value]="categoriaId()" (change)="escolherCategoria($any($event.target).value)" required>
+            @for (cat of store.categorias(); track cat.id) {
+              <option [value]="cat.id">{{ cat.nome }} · até {{ plural(cat.prazoMaxDias, 'dia') }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="subcategoria" class="label">Subcategoria <span class="font-normal text-text-muted">(opcional)</span></label>
+          @if (subcategoriasDisponiveis().length > 0) {
+            <select id="subcategoria" class="select" [value]="subcategoriaId()" (change)="subcategoriaId.set($any($event.target).value)">
+              <option value="" [selected]="!subcategoriaId()">Sem subcategoria</option>
+              @for (sub of subcategoriasDisponiveis(); track sub.id) {
+                <option [value]="sub.id" [selected]="sub.id === subcategoriaId()">{{ sub.nome }}</option>
+              }
+            </select>
+          } @else {
+            <select id="subcategoria" class="select" disabled aria-describedby="dica-subcategoria">
+              <option>Sem subcategoria</option>
+            </select>
+            <p id="dica-subcategoria" class="hint">Esta categoria ainda não tem subcategorias. Crie em Categorias, se quiser.</p>
+          }
+        </div>
+
+        <div class="field sm:col-span-2">
+          <label for="patrimonio" class="label">Patrimônio</label>
+          <input
+            id="patrimonio"
+            type="text"
+            class="input font-mono uppercase"
+            [value]="patrimonio()"
+            (input)="patrimonio.set($any($event.target).value)"
+            placeholder="NX-0016"
+            required
+          />
+          <p class="hint">Precisa ser único no acervo.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
+        <button type="button" (click)="cancelar()" class="btn btn-secondary">Cancelar</button>
+        <button type="submit" class="btn btn-primary">
+          <mat-icon class="icon-sm" svgIcon="save" />
+          Salvar item
+        </button>
+      </div>
+    </section>
+
+    <!-- Foto -->
+    <section class="card card-pad flex flex-col gap-3" aria-labelledby="titulo-foto">
+      <p id="titulo-foto" class="label">Foto</p>
+      <div class="relative aspect-square overflow-hidden rounded-control border-2 border-dashed border-border-input bg-bg">
+        @if (fotoDataUrl()) {
+          <img [src]="fotoDataUrl()" alt="Foto do item" class="size-full object-cover" />
+          <button
+            type="button"
+            (click)="fotoDataUrl.set(null)"
+            class="btn-icon absolute right-2 top-2 bg-brand-navy/70 text-white hover:bg-danger-fill hover:text-white"
+            aria-label="Remover foto"
+          >
+            <mat-icon class="icon-sm" svgIcon="close" />
+          </button>
+        } @else {
+          <div class="flex size-full flex-col items-center justify-center gap-2 text-text-muted">
+            <mat-icon class="icon-xl opacity-50" svgIcon="add_photo_alternate" />
+            <p class="text-xs">Nenhuma foto</p>
+          </div>
+        }
+      </div>
+      <input type="file" #fileInput accept="image/*" (change)="onFotoSelecionada($event)" class="hidden" />
+      <button type="button" (click)="fileInput.click()" class="btn btn-secondary btn-block" [disabled]="processandoFoto()">
+        <mat-icon class="icon-sm" svgIcon="upload" />
+        {{ processandoFoto() ? 'Processando...' : fotoDataUrl() ? 'Trocar foto' : 'Escolher foto' }}
+      </button>
+      <p class="hint text-center">A imagem é reduzida para até 800 px antes de salvar.</p>
+    </section>
+  </form>
+</div>

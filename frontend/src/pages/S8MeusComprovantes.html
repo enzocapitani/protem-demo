@@ -1,0 +1,55 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Meus comprovantes</h1>
+      <p class="page-subtitle">Cada retirada e cada devolução tem o seu comprovante. Abra para ver, imprimir ou baixar em PDF.</p>
+    </div>
+  </header>
+
+  @if (todos().length > 0) {
+    <div class="sem-rolagem -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Tipo de comprovante">
+      @for (f of filtros(); track f.valor) {
+        <button type="button" (click)="filtro.set(f.valor)" class="chip shrink-0" [class.chip-active]="filtro() === f.valor" [attr.aria-pressed]="filtro() === f.valor">
+          {{ f.rotulo }}
+          <span class="font-mono text-xs">{{ f.total }}</span>
+        </button>
+      }
+    </div>
+
+    <ul class="card divide-y divide-border overflow-hidden">
+      @for (c of lista(); track c.tipo + c.emprestimoId) {
+        <li>
+          <a
+            [routerLink]="['/comprovante', c.tipo, c.emprestimoId]"
+            class="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-brand-soft sm:gap-4 sm:px-5"
+          >
+            @if (c.item) {
+              <app-item-thumb [item]="c.item" class="size-11 shrink-0 rounded-control" />
+            }
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-medium">{{ c.item?.nome || 'Item removido' }}</span>
+              <span class="mt-0.5 block text-sm text-text-muted">
+                {{ c.tipo === 'retirada' ? 'Retirada' : 'Devolução' }} · {{ formatarDataHora(c.em) }}
+              </span>
+              <span class="mt-0.5 block font-mono text-xs text-text-muted">{{ c.codigo }}</span>
+            </span>
+            <span
+              class="hidden shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium sm:inline-flex"
+              [class]="c.tipo === 'retirada' ? 'bg-emprestado-bg text-emprestado' : 'bg-ok-soft text-ok'"
+            >
+              {{ c.tipo === 'retirada' ? 'Retirada' : 'Devolução' }}
+            </span>
+            <mat-icon class="icon-sm shrink-0 text-text-muted" svgIcon="chevron_right" aria-hidden="true" />
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="card empty">
+      <mat-icon class="icon-xl" svgIcon="receipt_long" />
+      <p class="empty-title">Nenhum comprovante ainda</p>
+      <p class="empty-text">Quando você retirar um item, o comprovante da retirada aparece aqui. Depois da devolução, aparece o da devolução.</p>
+      <a routerLink="/catalogo" class="btn btn-secondary btn-sm mt-2">Ver o catálogo</a>
+    </div>
+  }
+</div>

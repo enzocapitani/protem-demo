@@ -1,0 +1,250 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Pedidos</h1>
+      <p class="page-subtitle">Empréstimos para aprovar e retirar, e devoluções para receber.</p>
+    </div>
+  </header>
+
+  @if (feedbackMensagem()) {
+    <div role="status" class="alert alert-ok items-center">
+      <mat-icon class="icon-sm" svgIcon="check_circle" />
+      <p class="flex-1">{{ feedbackMensagem() }}</p>
+      <button type="button" (click)="feedbackMensagem.set(null)" class="btn-icon size-8" aria-label="Fechar aviso">
+        <mat-icon class="icon-sm" svgIcon="close" />
+      </button>
+    </div>
+  }
+
+  <div class="-mb-4 flex border-b border-border" role="tablist" aria-label="Pedidos">
+    <button type="button" role="tab" id="aba-emprestimos" class="tab" [class.tab-active]="aba() === 'emprestimos'" [attr.aria-selected]="aba() === 'emprestimos'" aria-controls="painel-pedidos" (click)="abrirAba('emprestimos')">
+      <mat-icon class="icon-sm" svgIcon="inbox" />
+      Empréstimos
+      <span class="font-mono text-xs text-text-muted">{{ store.pedidosParaAgir().emprestimos }}</span>
+    </button>
+    <button type="button" role="tab" id="aba-devolucoes" class="tab" [class.tab-active]="aba() === 'devolucoes'" [attr.aria-selected]="aba() === 'devolucoes'" aria-controls="painel-pedidos" (click)="abrirAba('devolucoes')">
+      <mat-icon class="icon-sm" svgIcon="event" />
+      Devoluções
+      <span class="font-mono text-xs text-text-muted">{{ store.pedidosParaAgir().devolucoes }}</span>
+    </button>
+  </div>
+
+  <div id="painel-pedidos" role="tabpanel" [attr.aria-labelledby]="'aba-' + aba()" class="flex flex-col gap-8">
+  @if (aba() === 'emprestimos') {
+  <!-- Pedidos aguardando análise -->
+  <section class="card" aria-labelledby="titulo-pendentes">
+    <div class="card-header">
+      <h2 id="titulo-pendentes" class="card-title">
+        Aguardando análise <span class="font-sans text-sm font-normal text-text-muted">{{ solicitacoesPendentes().length }}</span>
+      </h2>
+    </div>
+
+    @if (solicitacoesPendentes().length > 0) {
+      <ul class="divide-y divide-border">
+        @for (s of solicitacoesPendentes(); track s.id) {
+          @let item = getItem(s.itemId);
+          @let user = getUsuario(s.solicitanteId);
+          <li class="grid gap-3 px-5 py-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-6">
+            <div class="min-w-0">
+              <p class="font-medium">{{ user?.nome || 'Solicitante' }}</p>
+              <p class="text-sm capitalize text-text-muted">
+                {{ user?.perfil }}@if (s.lembreteEnviadoEm) {<span class="normal-case"> · enviou lembrete</span>}
+              </p>
+            </div>
+
+            <div class="min-w-0">
+              <p class="truncate">{{ item?.nome }}</p>
+              <p class="text-sm text-text-muted">até {{ formatarData(s.devolucaoDesejada) }} · há {{ getTempoDecorrido(s.criadoEm) }}</p>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="button" (click)="abrirModalRecusa(s)" class="btn btn-ghost btn-sm flex-1 md:flex-none">Recusar</button>
+              <button type="button" (click)="aprovarPedido(s.id)" class="btn btn-primary btn-sm flex-1 md:flex-none">
+                Aprovar
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="empty">
+        <mat-icon class="icon-xl" svgIcon="inbox" />
+        <p class="empty-title">Nada para analisar</p>
+        <p class="empty-text">Novos pedidos de alunos e professores aparecem aqui.</p>
+      </div>
+    }
+  </section>
+
+  <!-- Aprovados aguardando retirada (RN04) -->
+  <section class="card" aria-labelledby="titulo-aprovados">
+    <div class="card-header">
+      <div>
+        <h2 id="titulo-aprovados" class="card-title">
+          Aguardando retirada <span class="font-sans text-sm font-normal text-text-muted">{{ pedidosAprovadosHoje().length }}</span>
+        </h2>
+        <p class="text-sm text-text-muted">Se não forem retirados até o fim do dia, os pedidos expiram.</p>
+      </div>
+    </div>
+
+    @if (pedidosAprovadosHoje().length > 0) {
+      <ul class="divide-y divide-border">
+        @for (solic of pedidosAprovadosHoje(); track solic.id) {
+          @let item = getItem(solic.itemId);
+          @let user = getUsuario(solic.solicitanteId);
+          <li class="grid gap-3 px-5 py-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-6">
+            <div class="min-w-0">
+              <p class="font-medium">{{ user?.nome }}</p>
+              <p class="text-sm capitalize text-text-muted">{{ user?.perfil }}</p>
+            </div>
+            <div class="min-w-0">
+              <p class="truncate">{{ item?.nome }}</p>
+              <p class="text-sm text-text-muted">aprovado às {{ formatarHora(solic.avaliadoEm || solic.criadoEm) }}</p>
+            </div>
+            <a [routerLink]="['/painel/retirada', solic.itemId]" class="btn btn-ghost btn-sm">Retirada</a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="px-6 py-10 text-center text-sm text-text-muted">Nenhum pedido aprovado aguardando retirada.</p>
+    }
+  </section>
+
+  } @else {
+  <!-- Devoluções: o que está com alguém agora, do mais urgente para o menos -->
+  @if (totalDevolucoes() === 0) {
+    <section class="card empty">
+      <mat-icon class="icon-xl" svgIcon="task_alt" />
+      <p class="empty-title">Nada para devolver</p>
+      <p class="empty-text">Nenhum item está emprestado agora. Quando alguém retirar, ele aparece aqui.</p>
+    </section>
+  }
+
+  @if (devolucoesAtrasadas().length > 0) {
+    <section class="card" aria-labelledby="titulo-atrasadas">
+      <div class="card-header">
+        <div>
+          <h2 id="titulo-atrasadas" class="card-title">
+            Atrasadas <span class="font-sans text-sm font-normal text-text-muted">{{ devolucoesAtrasadas().length }}</span>
+          </h2>
+          <p class="text-sm text-text-muted">Passaram do prazo. A conta fica restrita até a devolução, conforme a política de atraso.</p>
+        </div>
+      </div>
+      <ul class="divide-y divide-border">
+        @for (e of devolucoesAtrasadas(); track e.id) {
+          <li class="grid gap-3 px-5 py-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-6">
+            <div class="min-w-0">
+              <p class="font-medium">{{ getUsuario(e.usuarioId)?.nome || 'Pessoa removida' }}</p>
+              <p class="text-sm capitalize text-text-muted">{{ getUsuario(e.usuarioId)?.perfil }}</p>
+            </div>
+            <div class="min-w-0">
+              <p class="truncate">{{ getItem(e.itemId)?.nome || 'Item removido' }}</p>
+              <p class="text-sm font-medium text-atrasado">{{ plural(e.diasAtraso, 'dia') }} de atraso · devolvia em {{ formatarData(e.devolucaoPrevista) }}</p>
+            </div>
+            <a [routerLink]="['/painel/devolucao', e.itemId]" class="btn btn-secondary btn-sm">Registrar devolução</a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (devolucoesDeHoje().length > 0) {
+    <section class="card" aria-labelledby="titulo-hoje">
+      <div class="card-header">
+        <div>
+          <h2 id="titulo-hoje" class="card-title">
+            Vencem hoje <span class="font-sans text-sm font-normal text-text-muted">{{ devolucoesDeHoje().length }}</span>
+          </h2>
+          <p class="text-sm text-text-muted">O prazo termina no fim do dia.</p>
+        </div>
+      </div>
+      <ul class="divide-y divide-border">
+        @for (e of devolucoesDeHoje(); track e.id) {
+          <li class="grid gap-3 px-5 py-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-6">
+            <div class="min-w-0">
+              <p class="font-medium">{{ getUsuario(e.usuarioId)?.nome || 'Pessoa removida' }}</p>
+              <p class="text-sm capitalize text-text-muted">{{ getUsuario(e.usuarioId)?.perfil }}</p>
+            </div>
+            <div class="min-w-0">
+              <p class="truncate">{{ getItem(e.itemId)?.nome || 'Item removido' }}</p>
+              <p class="text-sm text-text-muted">devolve hoje</p>
+            </div>
+            <a [routerLink]="['/painel/devolucao', e.itemId]" class="btn btn-secondary btn-sm">Registrar devolução</a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (devolucoesNoPrazo().length > 0) {
+    <section class="card" aria-labelledby="titulo-no-prazo">
+      <div class="card-header">
+        <div>
+          <h2 id="titulo-no-prazo" class="card-title">
+            No prazo <span class="font-sans text-sm font-normal text-text-muted">{{ devolucoesNoPrazo().length }}</span>
+          </h2>
+          <p class="text-sm text-text-muted">Com a pessoa e dentro do prazo. Receba a devolução quando ela chegar.</p>
+        </div>
+      </div>
+      <ul class="divide-y divide-border">
+        @for (e of devolucoesNoPrazo(); track e.id) {
+          <li class="grid gap-3 px-5 py-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-6">
+            <div class="min-w-0">
+              <p class="font-medium">{{ getUsuario(e.usuarioId)?.nome || 'Pessoa removida' }}</p>
+              <p class="text-sm capitalize text-text-muted">{{ getUsuario(e.usuarioId)?.perfil }}</p>
+            </div>
+            <div class="min-w-0">
+              <p class="truncate">{{ getItem(e.itemId)?.nome || 'Item removido' }}</p>
+              <p class="text-sm text-text-muted">{{ prazo(e.devolucaoPrevista) }}</p>
+            </div>
+            <a [routerLink]="['/painel/devolucao', e.itemId]" class="btn btn-ghost btn-sm">Registrar devolução</a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  }
+  </div>
+
+  <!-- Confirmação de recusa -->
+  @if (solicitacaoParaRecusar(); as solic) {
+    @let it = getItem(solic.itemId);
+    @let usr = getUsuario(solic.solicitanteId);
+    <app-modal rotulo="titulo-recusa" (fechar)="solicitacaoParaRecusar.set(null)">
+        <div>
+          <h3 id="titulo-recusa" class="modal-title">Recusar pedido?</h3>
+          <p class="mt-1 text-sm text-text-muted">O item volta para o catálogo como disponível e a pessoa é avisada.</p>
+        </div>
+
+        <dl class="rounded-control bg-bg p-4 text-sm">
+          <div class="flex justify-between gap-4"><dt class="text-text-muted">Solicitante</dt><dd>{{ usr?.nome }}</dd></div>
+          <div class="mt-1 flex justify-between gap-4"><dt class="text-text-muted">Item</dt><dd class="text-right">{{ it?.nome }}</dd></div>
+          <div class="mt-1 flex justify-between gap-4"><dt class="text-text-muted">Devolução</dt><dd>{{ formatarData(solic.devolucaoDesejada) }}</dd></div>
+        </dl>
+
+        <div class="field">
+          <label for="motivoRecusa" class="label">Motivo</label>
+          <input
+            id="motivoRecusa"
+            type="text"
+            #motivoInput
+            class="input"
+            [class.input-invalid]="erroRecusa()"
+            (input)="erroRecusa.set(null)"
+            placeholder="Equipamento reservado para manutenção preventiva"
+            [attr.aria-describedby]="erroRecusa() ? 'erro-recusa' : 'dica-recusa'"
+            required
+          />
+          @if (erroRecusa()) {
+            <p id="erro-recusa" class="field-error" role="alert">{{ erroRecusa() }}</p>
+          } @else {
+            <p id="dica-recusa" class="hint">A pessoa recebe o motivo, e ele fica registrado na auditoria.</p>
+          }
+        </div>
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" (click)="solicitacaoParaRecusar.set(null)" class="btn btn-secondary">Cancelar</button>
+          <button type="button" (click)="confirmarRecusa(solic.id, motivoInput.value)" class="btn btn-danger">Recusar pedido</button>
+        </div>
+    </app-modal>
+  }
+</div>

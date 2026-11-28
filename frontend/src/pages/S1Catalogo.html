@@ -1,0 +1,128 @@
+<div class="page">
+  @if (usuario(); as u) {
+    @if (u.status === 'bloqueada') {
+      <div role="status" class="alert alert-danger">
+        <mat-icon class="icon-sm" svgIcon="lock" />
+        @if (u.restricaoManual) {
+          <p>
+            <strong class="font-semibold">Conta bloqueada pelo responsável.</strong>
+            Motivo: {{ u.restricaoManual.motivo }}. Você pode ver o catálogo, mas só volta a pedir itens quando o
+            responsável pelo acervo reativar a conta.
+          </p>
+        } @else {
+          <p>
+            <strong class="font-semibold">Conta bloqueada por atraso.</strong>
+            Você pode ver o catálogo, mas novos pedidos ficam suspensos até a devolução do item atrasado.
+          </p>
+        }
+      </div>
+    } @else if (u.status === 'suspensa') {
+      <div role="status" class="alert alert-warn">
+        <mat-icon class="icon-sm" svgIcon="pause_circle" />
+        <p>
+          <strong class="font-semibold">Conta suspensa até {{ formatarData(u.suspensoAte) }}.</strong>
+          Motivo: {{ u.restricaoManual ? u.restricaoManual.motivo : 'devolução com atraso' }}. Você pode ver o catálogo,
+          mas não pode pedir itens até essa data.
+        </p>
+      </div>
+    }
+  }
+
+  <header class="page-hero">
+    <div>
+      <h1 class="page-title">Catálogo</h1>
+      <p class="page-subtitle">
+        {{ plural(store.itensCatalogo().length, 'item disponível', 'itens disponíveis') }}. Escolha um item para ver o prazo e pedir emprestado.
+      </p>
+    </div>
+    <span class="hidden shrink-0 sm:block" aria-hidden="true"><app-brand-logo variante="icone" [tamanho]="96" /></span>
+  </header>
+
+  <!-- O que a pessoa tem para fazer (retirar, devolver, pedidos em análise), com o código à mão -->
+  <app-agora-solicitante />
+
+  <!-- Busca e categorias sempre visíveis: são o jeito de navegar pelo catálogo -->
+  <div class="flex flex-col gap-3">
+    <div class="input-group w-full sm:max-w-sm">
+      <mat-icon class="icon-sm" svgIcon="search" />
+      <input
+        type="search"
+        class="input"
+        [value]="termoBusca()"
+        (input)="termoBusca.set($any($event.target).value)"
+        placeholder="Buscar por nome ou patrimônio"
+        aria-label="Buscar no catálogo"
+      />
+    </div>
+    <div class="sem-rolagem -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filtrar por categoria">
+      @for (opcao of filtros(); track opcao.id) {
+        <button
+          type="button"
+          (click)="escolherCategoria(opcao.id)"
+          class="chip shrink-0"
+          [class.chip-active]="categoriaSelecionada() === opcao.id"
+          [attr.aria-pressed]="categoriaSelecionada() === opcao.id"
+        >
+          {{ opcao.nome }}
+          <span class="font-mono text-xs">{{ opcao.total }}</span>
+        </button>
+      }
+    </div>
+    @if (subfiltros().length > 0) {
+      <div class="sem-rolagem -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filtrar por subcategoria">
+        <span class="shrink-0 text-sm text-text-muted">Tipo:</span>
+        @for (opcao of subfiltros(); track opcao.id) {
+          <button
+            type="button"
+            (click)="subcategoriaSelecionada.set(opcao.id)"
+            class="chip shrink-0"
+            [class.chip-active]="subcategoriaSelecionada() === opcao.id"
+            [attr.aria-pressed]="subcategoriaSelecionada() === opcao.id"
+          >
+            {{ opcao.nome }}
+            <span class="font-mono text-xs">{{ opcao.total }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (itensFiltrados().length > 0) {
+    <!-- No celular, uma lista compacta (cabem 6 ou 7 itens por tela); a partir do tablet, cartões com foto -->
+    <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+      @for (item of itensFiltrados(); track item.id) {
+        @let cat = getCategoria(item.categoriaId);
+        @let subcat = getSubcategoria(item.subcategoriaId);
+        <li>
+          <a
+            [routerLink]="['/item', item.id]"
+            class="card group flex h-full items-center overflow-hidden transition-colors hover:border-primary sm:flex-col sm:items-stretch"
+          >
+            <span class="contents sm:hidden">
+              <app-item-thumb [item]="item" [tamanhoIcone]="26" class="m-2 size-16 shrink-0 rounded-control" />
+            </span>
+            <span class="hidden sm:contents">
+              <app-item-thumb [item]="item" [tamanhoIcone]="44" class="aspect-[16/10]" />
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5 px-2 py-3 sm:gap-1 sm:p-4">
+              <h2 class="font-sans text-[0.9375rem] font-semibold leading-snug tracking-normal">{{ item.nome }}</h2>
+              <p class="text-sm text-text-muted">{{ cat?.nome || 'Geral' }}{{ subcat ? ' · ' + subcat.nome : '' }} · até {{ plural(cat?.prazoMaxDias, 'dia') }}</p>
+            </div>
+            <span class="mr-3 flex shrink-0 text-text-muted sm:hidden" aria-hidden="true"><mat-icon class="icon-sm" svgIcon="chevron_right" /></span>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="card empty">
+      <mat-icon class="icon-xl" svgIcon="search_off" />
+      <p class="empty-title">Nenhum item disponível aqui agora</p>
+      <p class="empty-text">
+        Os itens podem estar emprestados ou em manutenção. Tente outra categoria ou volte mais tarde.
+      </p>
+      @if (termoBusca() || categoriaSelecionada() !== 'todas' || subcategoriaSelecionada() !== 'todas') {
+        <button type="button" (click)="limparFiltros()" class="btn btn-secondary btn-sm mt-3">Limpar filtros</button>
+      }
+    </div>
+  }
+</div>

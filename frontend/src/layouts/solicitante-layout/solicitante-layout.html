@@ -1,0 +1,135 @@
+<div class="flex min-h-screen flex-col bg-bg">
+  <header class="sticky top-0 z-40 bg-brand-navy text-white">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div class="flex items-center gap-8">
+        <a routerLink="/catalogo" aria-label="Protem, ir para o catálogo">
+          <app-brand-logo [tamanho]="30" [escuro]="true" />
+        </a>
+
+        <nav class="hidden items-center gap-1 md:flex" aria-label="Navegação principal">
+          @for (link of links; track link.rota) {
+            <a
+              [routerLink]="link.rota"
+              routerLinkActive="!bg-sidebar-hover !text-white"
+              class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium text-white/80 transition-colors hover:bg-sidebar-hover hover:text-white"
+            >
+              {{ link.rotulo }}
+            </a>
+          }
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-2">
+        <app-botao-acessibilidade [escuro]="true" />
+        <a routerLink="/notificacoes" class="btn-icon btn-icon-escuro relative hidden md:inline-flex" aria-label="Notificações">
+          <mat-icon svgIcon="notifications_none" />
+          @if (store.totalNaoLidas() > 0) {
+            <span class="count absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 text-[0.625rem]">{{ store.totalNaoLidas() }}</span>
+          }
+        </a>
+
+        <div class="relative">
+          <button
+            type="button"
+            (click)="toggleMenu()"
+            class="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-sidebar-hover sm:pr-3"
+            [attr.aria-expanded]="menuAberto()"
+            aria-haspopup="menu"
+          >
+            <span class="avatar size-8 !bg-white text-xs !text-brand-navy">{{ iniciais() }}</span>
+            <span class="hidden text-left sm:block">
+              <span class="block max-w-[140px] truncate text-sm font-medium leading-tight">{{ usuario()?.nome }}</span>
+              <span class="block text-xs leading-tight text-white/60">{{ perfil() }}</span>
+            </span>
+          </button>
+
+          @if (menuAberto()) {
+            <div class="fixed inset-0 z-40" (click)="menuAberto.set(false)" aria-hidden="true"></div>
+            <div class="card shadow-pop absolute right-0 z-50 mt-2 w-64 overflow-hidden text-text" role="menu">
+              <div class="border-b border-border px-4 py-3">
+                <p class="truncate text-sm font-medium">{{ usuario()?.nome }}</p>
+                <p class="truncate text-xs text-text-muted">{{ usuario()?.email }}</p>
+                <p class="tag mt-2">{{ usuario()?.matricula }}</p>
+              </div>
+              <a
+                routerLink="/perfil"
+                (click)="menuAberto.set(false)"
+                role="menuitem"
+                class="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-brand-soft"
+              >
+                <mat-icon class="icon-sm text-text-muted" svgIcon="person_outline" />
+                Meu perfil
+              </a>
+              <a
+                routerLink="/codigos"
+                (click)="menuAberto.set(false)"
+                role="menuitem"
+                class="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-brand-soft"
+              >
+                <mat-icon class="icon-sm text-text-muted" svgIcon="tag" />
+                Meus Códigos
+              </a>
+              <a
+                routerLink="/comprovantes"
+                (click)="menuAberto.set(false)"
+                role="menuitem"
+                class="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-brand-soft"
+              >
+                <mat-icon class="icon-sm text-text-muted" svgIcon="receipt_long" />
+                Meus comprovantes
+              </a>
+              <a
+                routerLink="/como-usar"
+                (click)="menuAberto.set(false)"
+                role="menuitem"
+                class="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-brand-soft"
+              >
+                <mat-icon class="icon-sm text-text-muted" svgIcon="menu_book" />
+                Como usar
+              </a>
+              <button
+                type="button"
+                (click)="sair()"
+                role="menuitem"
+                class="flex w-full items-center gap-2.5 border-t border-border px-4 py-2.5 text-sm text-danger hover:bg-danger-soft"
+              >
+                <mat-icon class="icon-sm" svgIcon="logout" />
+                Sair
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <app-aviso-api />
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pt-8 md:pb-12">
+    <router-outlet />
+  </main>
+
+  <!-- Navegação inferior no celular -->
+  <nav
+    class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+    aria-label="Navegação principal"
+  >
+    @for (link of linksMobile; track link.rota) {
+      <a
+        [routerLink]="link.rota"
+        routerLinkActive="!text-primary-strong [&_.marca]:bg-brand-soft"
+        class="relative flex flex-col items-center gap-0.5 py-2 text-[0.6875rem] font-medium text-text-muted"
+      >
+        <span class="marca flex h-7 w-12 items-center justify-center rounded-full transition-colors">
+          <mat-icon class="icon-sm" [svgIcon]="link.icone" />
+        </span>
+        {{ link.rotulo }}
+        @if (link.rota === '/notificacoes' && store.totalNaoLidas() > 0) {
+          <span class="count absolute right-[calc(50%-1.5rem)] top-1 h-4 min-w-4 px-1 text-[0.625rem]">{{ store.totalNaoLidas() }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <app-relogio-flutuante [acimaDaNavegacao]="true" />
+</div>

@@ -1,0 +1,188 @@
+<div class="page">
+  @if (mensagemSucesso()) {
+    <div role="status" class="alert alert-ok items-center">
+      <mat-icon class="icon-sm" svgIcon="check_circle" />
+      <p class="flex-1">{{ mensagemSucesso() }}</p>
+      <button type="button" (click)="mensagemSucesso.set(null)" class="btn-icon size-8" aria-label="Fechar aviso">
+        <mat-icon class="icon-sm" svgIcon="close" />
+      </button>
+    </div>
+  }
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Meus empréstimos</h1>
+      <p class="page-subtitle">O que está com você, seus pedidos e o histórico.</p>
+    </div>
+    <a routerLink="/catalogo" class="btn btn-primary self-start sm:self-auto">
+      <mat-icon class="icon-sm" svgIcon="add" />
+      Novo pedido
+    </a>
+  </header>
+
+  <!-- COM VOCÊ: itens retirados e ainda não devolvidos (o mais importante: o prazo) -->
+  <section id="com-voce" class="flex scroll-mt-24 flex-col gap-3" aria-labelledby="titulo-com-voce">
+    <h2 id="titulo-com-voce" class="section-title">
+      Com você <span class="font-sans text-sm font-normal text-text-muted">{{ totalAtivos() }}</span>
+    </h2>
+    @if (listaEmprestimosAtivos().length > 0) {
+      <ul class="flex flex-col gap-3">
+        @for (emp of listaEmprestimosAtivos(); track emp.id) {
+          @let item = getItem(emp.itemId);
+          @let estaAtrasado = emp.diasAtraso > 0;
+          <li class="card p-4 sm:p-5" [class.border-danger]="estaAtrasado">
+           <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+            @if (item) {
+              <app-item-thumb [item]="item" class="size-14 shrink-0 rounded-control" />
+            }
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold">{{ item?.nome }}</p>
+              <p class="mt-0.5 text-sm text-text-muted">Retirado em {{ formatarData(emp.retiradoEm) }}</p>
+            </div>
+            <div class="shrink-0 sm:text-right">
+              <p class="text-sm text-text-muted">Devolver até</p>
+              <p class="font-display text-lg font-semibold" [class.text-danger]="estaAtrasado">
+                {{ formatarData(emp.devolucaoPrevista) }}
+              </p>
+              @if (estaAtrasado) {
+                <p class="mr-2 mt-1 inline-flex rounded-full bg-atrasado-bg px-2.5 py-0.5 text-xs font-medium text-atrasado">
+                  Atrasado há {{ plural(emp.diasAtraso, 'dia') }}
+                </p>
+              } @else {
+                <p class="text-sm text-text-muted">{{ getDiasRestantes(emp.devolucaoPrevista) }}</p>
+              }
+              <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-medium sm:justify-end">
+                <a routerLink="/codigos" class="text-primary-hover hover:underline">Código de devolução</a>
+                <a
+                  [routerLink]="['/comprovante', 'retirada', emp.id]"
+                  class="btn btn-secondary btn-sm"
+                  [attr.aria-label]="'Comprovante de retirada: ' + (item?.nome || 'item')"
+                >
+                  <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
+                  Comprovante
+                </a>
+              </p>
+            </div>
+           </div>
+           <app-linha-do-tempo class="mt-4 border-t border-border pt-4" [etapas]="etapasDe(emp)" />
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="card px-5 py-4 text-text-muted">
+        Você não está com nenhum item agora. <a routerLink="/catalogo" class="font-medium text-primary-hover hover:underline">Ver o catálogo</a>
+      </p>
+    }
+  </section>
+
+  <!-- PEDIDOS: aprovados aguardando retirada (com o código) e em análise -->
+  <section id="pedidos" class="flex scroll-mt-24 flex-col gap-3" aria-labelledby="titulo-pedidos">
+    <h2 id="titulo-pedidos" class="section-title">
+      Pedidos <span class="font-sans text-sm font-normal text-text-muted">{{ totalPendentes() }}</span>
+    </h2>
+    @if (totalPendentes() > 0) {
+      <ul class="flex flex-col gap-3">
+        @for (solic of pedidosAprovados(); track solic.id) {
+          @let item = getItem(solic.itemId);
+          <li class="card border-primary p-4 sm:p-5">
+           <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+            @if (item) {
+              <app-item-thumb [item]="item" class="size-14 shrink-0 rounded-control bg-brand-soft" />
+            }
+            <div class="min-w-0 flex-1">
+              <p class="flex flex-wrap items-center gap-2 font-semibold">
+                {{ item?.nome }}
+                <span class="rounded-full bg-reservado-bg px-2.5 py-0.5 text-xs font-medium text-reservado">Retire hoje</span>
+              </p>
+              <p class="mt-0.5 text-sm text-text-muted">
+                Aprovado às {{ formatarHora(solic.avaliadoEm || solic.criadoEm) }}. Retire no setor de materiais até o fim do dia,
+                senão o pedido expira. Mostre o código ao responsável.
+              </p>
+            </div>
+            @if (solic.codigoRetirada) {
+              <app-codigo-oculto class="shrink-0" [codigo]="solic.codigoRetirada" rotulo="Código de retirada" />
+            }
+           </div>
+           <app-linha-do-tempo class="mt-4 border-t border-border pt-4" [etapas]="etapasDe(undefined, solic)" />
+          </li>
+        }
+
+        @for (solic of pedidosAguardandoAnalise(); track solic.id) {
+          @let item = getItem(solic.itemId);
+          @let podeLembrar = store.podeEnviarLembrete(solic);
+          <li class="card p-4 sm:p-5">
+           <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+            @if (item) {
+              <app-item-thumb [item]="item" class="size-14 shrink-0 rounded-control" />
+            }
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold">{{ item?.nome }}</p>
+              <p class="mt-0.5 text-sm text-text-muted">
+                Em análise · {{ getTempoDecorrido(solic.criadoEm) }} · devolução pretendida {{ formatarData(solic.devolucaoDesejada) }}
+              </p>
+            </div>
+            <div class="shrink-0 sm:text-right">
+              @if (solic.lembreteEnviadoEm) {
+                <span class="text-sm text-text-muted">Lembrete enviado</span>
+              } @else if (podeLembrar) {
+                <!-- RN10: liberado após 2 h sem análise, uma única vez -->
+                <button type="button" (click)="lembrarResponsavel(solic.id)" class="btn btn-ghost btn-sm -ml-3 sm:ml-0">Enviar lembrete</button>
+              } @else {
+                <span class="text-sm text-text-muted">Você poderá lembrar o responsável em {{ getHorasRestantesParaLembrete(solic.criadoEm) }}</span>
+              }
+            </div>
+           </div>
+           <app-linha-do-tempo class="mt-4 border-t border-border pt-4" [etapas]="etapasDe(undefined, solic)" />
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="card px-5 py-4 text-text-muted">
+        Nenhum pedido em análise nem retirada marcada para hoje. Escolha um item no
+        <a routerLink="/catalogo" class="font-medium text-primary-hover hover:underline">catálogo</a> para fazer um pedido.
+      </p>
+    }
+  </section>
+
+  <!-- HISTÓRICO: devolvidos, recusados e expirados -->
+  <section id="historico" class="flex scroll-mt-24 flex-col gap-3" aria-labelledby="titulo-historico">
+    <h2 id="titulo-historico" class="section-title">
+      Histórico <span class="font-sans text-sm font-normal text-text-muted">{{ listaHistorico().length }}</span>
+    </h2>
+    @if (listaHistorico().length > 0) {
+      <ul class="card divide-y divide-border">
+        @for (hist of verTodoHistorico() ? listaHistorico() : listaHistorico().slice(0, limiteHistorico); track hist.id) {
+          @let sit = situacoes[hist.situacaoFinal];
+          <li class="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium">{{ hist.item?.nome || 'Item' }}</p>
+              <p class="mt-0.5 text-sm text-text-muted">
+                {{ formatarData(hist.dataEvento) }}@if (hist.detalhe) { · {{ hist.detalhe }}}
+              </p>
+            </div>
+            @if (hist.tipo === 'emprestimo') {
+              <a
+                [routerLink]="['/comprovante', 'devolucao', hist.id]"
+                class="btn btn-secondary btn-sm shrink-0 self-start sm:self-auto"
+                [attr.aria-label]="'Comprovante de devolução: ' + (hist.item?.nome || 'item')"
+              >
+                <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
+                Comprovante
+              </a>
+            }
+            <span class="inline-flex shrink-0 self-start rounded-full px-2.5 py-0.5 text-xs font-medium sm:self-auto {{ sit.classe }}">
+              {{ hist.rotuloSituacao }}
+            </span>
+          </li>
+        }
+      </ul>
+      @if (listaHistorico().length > limiteHistorico) {
+        <button type="button" (click)="verTodoHistorico.set(!verTodoHistorico())" class="btn btn-ghost btn-sm -ml-3 self-start">
+          {{ verTodoHistorico() ? 'Mostrar menos' : 'Ver todo o histórico (' + listaHistorico().length + ')' }}
+        </button>
+      }
+    } @else {
+      <p class="card px-5 py-4 text-text-muted">Empréstimos devolvidos e pedidos recusados ou expirados aparecem aqui.</p>
+    }
+  </section>
+</div>

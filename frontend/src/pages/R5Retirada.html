@@ -1,0 +1,74 @@
+<div class="page max-w-3xl">
+  <a routerLink="/painel/leitor" class="back-link">
+    <mat-icon class="icon-sm" svgIcon="arrow_back" />
+    Leitor de QR
+  </a>
+
+  @if (item(); as i) {
+    @if (solicitacao(); as solic) {
+      @let user = getUsuario(solic.solicitanteId);
+
+      <header>
+        <h1 class="page-title">Confirmar retirada</h1>
+        <p class="page-subtitle">Peça o código de retirada e confirme. O prazo de devolução começa a contar agora.</p>
+      </header>
+
+      <section class="card flex items-center gap-4 p-5 sm:p-6">
+        <app-item-thumb [item]="i" [tamanhoIcone]="32" class="size-16 shrink-0 rounded-control" />
+        <dl class="min-w-0 flex-1">
+          <dt class="sr-only">Item</dt>
+          <dd class="font-display text-xl font-semibold leading-tight">{{ i.nome }}</dd>
+          <dt class="sr-only">Solicitante e prazo</dt>
+          <dd class="mt-1 text-sm text-text-muted">
+            {{ user?.nome }} · devolver até {{ formatarData(solic.devolucaoDesejada) }} · {{ i.patrimonio }}
+          </dd>
+        </dl>
+      </section>
+
+      <!-- Código de retirada: só quem pediu tem; o responsável digita o que a pessoa mostrar -->
+      <form (submit)="executarConfirmacaoRetirada($event)" class="flex flex-col gap-5">
+        <div class="field">
+          <label for="codigoRetirada" class="label">Código de retirada</label>
+          <p id="dica-codigo" class="hint">A pessoa vê o código no app, em Meus códigos.</p>
+          <input
+            id="codigoRetirada"
+            type="text"
+            class="input h-12 max-w-56 font-mono text-lg uppercase tracking-[0.2em]"
+            [class.input-invalid]="erro()"
+            [value]="codigoDigitado()"
+            (input)="codigoDigitado.set($any($event.target).value); erro.set(null)"
+            maxlength="8"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            [attr.aria-describedby]="erro() ? 'dica-codigo erro-codigo' : 'dica-codigo'"
+            [attr.aria-invalid]="!!erro()"
+            required
+          />
+          @if (erro()) {
+            <p id="erro-codigo" class="field-error" role="alert">{{ erro() }}</p>
+          }
+        </div>
+
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <a routerLink="/painel/leitor" class="btn btn-ghost btn-lg">Cancelar</a>
+          <button type="submit" class="btn btn-primary btn-lg">Confirmar retirada</button>
+        </div>
+      </form>
+    } @else {
+      <div class="card empty">
+        <mat-icon class="icon-xl" svgIcon="warning_amber" />
+        <p class="empty-title">Nenhum pedido aprovado para este item</p>
+        <p class="empty-text">"{{ i.nome }}" ({{ i.patrimonio }}) não tem retirada marcada no momento.</p>
+        <a routerLink="/painel/leitor" class="btn btn-secondary btn-sm mt-3">Voltar ao leitor</a>
+      </div>
+    }
+  } @else {
+    <div class="card empty">
+      <mat-icon class="icon-xl" svgIcon="help_outline" />
+      <p class="empty-title">Item não encontrado</p>
+      <p class="empty-text">Esse identificador não existe no acervo.</p>
+      <a routerLink="/painel/leitor" class="btn btn-secondary btn-sm mt-3">Voltar ao leitor</a>
+    </div>
+  }
+</div>

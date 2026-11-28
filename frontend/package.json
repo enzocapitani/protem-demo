@@ -1,0 +1,59 @@
+{
+  "name": "protem-app",
+  "description": "Protem: Plataforma Web de Empréstimos (front-end Angular)",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "dev": "ng serve --port=3000",
+    "dev:api": "ng serve --port=3000 --configuration api",
+    "build": "ng build",
+    "build:api": "ng build --configuration production,api",
+    "servir": "node scripts/servir-build.mjs",
+    "icones": "node scripts/gerar-icones.mjs",
+    "contraste": "node scripts/contraste.mjs",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "ng lint"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/cdk": "^21.0.0",
+    "@angular/common": "^21.0.0",
+    "@angular/compiler": "^21.0.0",
+    "@angular/core": "^21.0.0",
+    "@angular/forms": "^21.0.0",
+    "@angular/material": "^21.0.0",
+    "@angular/platform-browser": "^21.0.0",
+    "@angular/router": "^21.0.0",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "html5-qrcode": "^2.3.8",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "qrcode": "^1.5.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.0.0",
+    "@angular/cli": "^21.0.0",
+    "@angular/compiler-cli": "^21.0.0",
+    "@material-design-icons/svg": "^0.14.15",
+    "@tailwindcss/postcss": "^4.1.12",
+    "@types/node": "^20.17.19",
+    "@types/qrcode": "^1.5.6",
+    "angular-eslint": "21.1.0",
+    "eslint": "^9.39.1",
+    "jsdom": "^27.0.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~5.9.2",
+    "typescript-eslint": "8.72.2",
+    "vitest": "^4.0.0"
+  },
+  "overrides": {
+    "glob@>=9.0.0 <14.0.2": "14.0.6",
+    "minimatch@>=7.0.0 <11.0.1": "11.0.8"
+  }
+}

@@ -1,0 +1,157 @@
+<div class="page max-w-3xl">
+  <a routerLink="/painel/leitor" class="back-link">
+    <mat-icon class="icon-sm" svgIcon="arrow_back" />
+    Leitor de QR
+  </a>
+
+  @if (item(); as i) {
+    @if (emprestimo(); as emp) {
+      @let user = getUsuario(emp.usuarioId);
+      @let diasAtrasoAtual = getDiasAtraso(emp.devolucaoPrevista);
+      @let politica = store.configuracao().politicaAtraso;
+
+      <header>
+        <h1 class="page-title">Registrar devolução</h1>
+        <p class="page-subtitle">Confira o estado do item antes de encerrar o empréstimo.</p>
+      </header>
+
+      <section class="card overflow-hidden">
+        <div class="flex items-center gap-4 p-5 sm:p-6">
+          <app-item-thumb [item]="i" [tamanhoIcone]="32" class="size-16 shrink-0 rounded-control" />
+          <div class="min-w-0 flex-1">
+            <h2 class="font-display text-xl font-semibold leading-tight">{{ i.nome }}</h2>
+            <p class="mt-1 text-sm text-text-muted">
+              {{ user?.nome }} · devolver até {{ formatarData(emp.devolucaoPrevista) }}@if (diasAtrasoAtual <= 0) { · no prazo}
+            </p>
+          </div>
+        </div>
+
+        <!-- Atraso e consequência pela política (RN06) -->
+        @if (diasAtrasoAtual > 0) {
+          <div class="border-t border-border bg-atrasado-bg px-5 py-3 text-sm text-atrasado sm:px-6">
+            <span class="font-semibold">{{ plural(diasAtrasoAtual, 'dia') }} de atraso.</span>
+            @if (politica === 'rigida') {
+              A conta será suspensa por {{ plural(diasAtrasoAtual, 'dia') }}.
+            } @else if (politica === 'intermediaria') {
+              A conta é desbloqueada após a entrega.
+            } @else {
+              Sem suspensão (política simples).
+            }
+          </div>
+        }
+
+        <!-- Código de devolução: só quem retirou tem; o responsável digita o que a pessoa mostrar -->
+        @if (emp.codigoDevolucao) {
+          <div class="flex flex-col gap-3 border-t border-border p-5 sm:p-6">
+            <div class="field">
+              <label for="codigoDevolucao" class="label">Código de devolução</label>
+              <p id="dica-codigo-devolucao" class="hint">A pessoa vê o código no app, em Meus códigos.</p>
+              <input
+                id="codigoDevolucao"
+                type="text"
+                class="input h-12 max-w-56 font-mono text-lg uppercase tracking-[0.2em]"
+                [class.input-invalid]="erroCodigo()"
+                [value]="codigoDigitado()"
+                (input)="codigoDigitado.set($any($event.target).value); erroCodigo.set(null)"
+                maxlength="8"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                [attr.aria-describedby]="erroCodigo() ? 'dica-codigo-devolucao erro-codigo-devolucao' : 'dica-codigo-devolucao'"
+                [attr.aria-invalid]="!!erroCodigo()"
+              />
+              @if (erroCodigo()) {
+                <p id="erro-codigo-devolucao" class="field-error" role="alert">{{ erroCodigo() }}</p>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Avaria (RN07) -->
+        <div class="flex flex-col gap-4 border-t border-border p-5 sm:p-6">
+          <label class="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              [checked]="comDefeito()"
+              (change)="comDefeito.set($any($event.target).checked)"
+              class="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary"
+            />
+            <span>
+              <span class="block font-medium">Voltou com avaria</span>
+              <span class="block text-sm text-text-muted">O item vai para a manutenção, sai do catálogo e uma ocorrência é registrada.</span>
+            </span>
+          </label>
+
+          @if (comDefeito()) {
+            <fieldset class="field" [attr.aria-describedby]="erroCategoria() ? 'erro-categoria' : null">
+              <legend class="label">Que tipo de avaria?</legend>
+              <div class="mt-1 grid gap-2 sm:grid-cols-2">
+                @for (c of categoriasAvaria; track c.valor) {
+                  <label
+                    class="flex cursor-pointer items-start gap-3 rounded-control border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
+                    [class]="categoriaAvaria() === c.valor ? 'border-primary bg-brand-soft' : 'border-border-input hover:border-primary'"
+                  >
+                    <input
+                      type="radio"
+                      name="categoriaAvaria"
+                      class="mt-1 size-4 shrink-0 accent-primary"
+                      [value]="c.valor"
+                      [checked]="categoriaAvaria() === c.valor"
+                      (change)="categoriaAvaria.set(c.valor); erroCategoria.set(null)"
+                    />
+                    <span>
+                      <span class="block font-medium">{{ c.rotulo }}</span>
+                      <span class="block text-sm text-text-muted">{{ c.descricao }}</span>
+                    </span>
+                  </label>
+                }
+              </div>
+              @if (erroCategoria()) {
+                <p id="erro-categoria" class="field-error" role="alert">{{ erroCategoria() }}</p>
+              }
+            </fieldset>
+
+            <div class="field">
+              <label for="descricaoDefeito" class="label">Descreva a avaria</label>
+              <textarea
+                id="descricaoDefeito"
+                rows="3"
+                class="textarea"
+                [class.input-invalid]="erroValidacao()"
+                [value]="descricaoDefeito()"
+                (input)="descricaoDefeito.set($any($event.target).value); erroValidacao.set(null)"
+                placeholder="Lente trincada, botão de ligar travado..."
+                required
+              ></textarea>
+              @if (erroValidacao()) {
+                <p class="field-error">{{ erroValidacao() }}</p>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      @if (erroDevolucao()) {
+        <p class="alert alert-danger" role="alert">{{ erroDevolucao() }}</p>
+      }
+
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <a routerLink="/painel/leitor" class="btn btn-ghost btn-lg">Cancelar</a>
+        <button type="button" (click)="executarConfirmacaoDevolucao()" class="btn btn-primary btn-lg">Confirmar devolução</button>
+      </div>
+    } @else {
+      <div class="card empty">
+        <mat-icon class="icon-xl" svgIcon="check_circle" />
+        <p class="empty-title">Nenhum empréstimo em aberto</p>
+        <p class="empty-text">"{{ i.nome }}" ({{ i.patrimonio }}) já foi devolvido ou está disponível.</p>
+        <a routerLink="/painel/leitor" class="btn btn-secondary btn-sm mt-3">Voltar ao leitor</a>
+      </div>
+    }
+  } @else {
+    <div class="card empty">
+      <mat-icon class="icon-xl" svgIcon="help_outline" />
+      <p class="empty-title">Item não encontrado</p>
+      <a routerLink="/painel/leitor" class="btn btn-secondary btn-sm mt-3">Voltar ao leitor</a>
+    </div>
+  }
+</div>

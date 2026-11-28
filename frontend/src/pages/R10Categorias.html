@@ -1,0 +1,65 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Categorias</h1>
+      <p class="page-subtitle">Cada categoria define o prazo máximo do empréstimo e quantos itens uma pessoa pode ter ao mesmo tempo.</p>
+    </div>
+    <a routerLink="/painel/categorias/nova" class="btn btn-primary self-start sm:self-auto">
+      <mat-icon class="icon-sm" svgIcon="add" />
+      Nova categoria
+    </a>
+  </header>
+
+  @if (store.categorias().length > 0) {
+    <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      @for (cat of store.categorias(); track cat.id) {
+        @let totalItens = contarItens(cat.id);
+        <li class="card flex flex-col">
+          <div class="flex items-start gap-4 p-5">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-control bg-brand-soft text-text">
+              <mat-icon [svgIcon]="getIconeCategoria(cat.id)" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-sans text-base font-semibold tracking-normal">{{ cat.nome }}</h2>
+              @if (cat.descricao) {
+                <p class="mt-0.5 line-clamp-2 text-sm text-text-muted">{{ cat.descricao }}</p>
+              }
+              @if (nomesSubcategorias(cat.id); as nomes) {
+                <p class="mt-1.5 text-sm text-text-muted"><span class="font-medium text-text">Subcategorias:</span> {{ nomes }}</p>
+              }
+            </div>
+          </div>
+          <dl class="mt-auto grid grid-cols-3 border-t border-border text-center">
+            <div class="border-r border-border px-2 py-3">
+              <dt class="text-[0.6875rem] text-text-muted">Prazo</dt>
+              <dd class="font-display text-lg font-semibold">{{ plural(cat.prazoMaxDias, 'dia') }}</dd>
+            </div>
+            <div class="border-r border-border px-2 py-3">
+              <dt class="text-[0.6875rem] text-text-muted">Por pessoa</dt>
+              <dd class="font-display text-lg font-semibold">{{ cat.limitePorPessoa }}</dd>
+            </div>
+            <div class="px-2 py-3">
+              <dt class="text-[0.6875rem] text-text-muted">Itens</dt>
+              <dd class="font-display text-lg font-semibold">{{ totalItens }}</dd>
+            </div>
+          </dl>
+          <a
+            [routerLink]="['/painel/categorias', cat.id, 'editar']"
+            class="flex items-center justify-center gap-1.5 border-t border-border py-2.5 text-sm font-medium text-text-muted transition-colors hover:bg-bg hover:text-text"
+          >
+            <mat-icon class="icon-sm" svgIcon="edit" />
+            Editar
+          </a>
+        </li>
+      }
+    </ul>
+    <p class="text-xs text-text-muted">Mudanças de prazo e limite valem para os próximos pedidos.</p>
+  } @else {
+    <div class="card empty">
+      <mat-icon class="icon-xl" svgIcon="category" />
+      <p class="empty-title">Nenhuma categoria</p>
+      <p class="empty-text">Crie uma categoria para definir o prazo máximo e o limite por pessoa.</p>
+      <a routerLink="/painel/categorias/nova" class="btn btn-secondary btn-sm mt-3">Criar a primeira</a>
+    </div>
+  }
+</div>

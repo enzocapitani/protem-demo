@@ -1,0 +1,686 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Protem: sistema visual
+   Todas as cores do app saem daqui (tokens da marca, em CLAUDE.md > Fase 4) e viram
+   utilitários do Tailwind: bg-brand-navy, text-text-muted, border-border-input...
+   A paleta padrão do Tailwind é desligada, então cor fora dos tokens não gera CSS.
+   Contrastes (WCAG AA) já conferidos para os pares de uso indicados nos comentários.
+   ========================================================================== */
+
+@theme {
+  /* Fontes hospedadas no próprio app (@fontsource-variable, ligadas no angular.json).
+     Atkinson Hyperlegible (Braille Institute): feita para leitura fácil, com letras que não
+     se confundem (I/l/1, O/0). Uma família só para títulos e textos; a Mono para códigos. */
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Marca */
+  --color-brand-navy: #0e1a3a; /* menu lateral, cabeçalho, títulos */
+  --color-brand-blue: #2f6bff; /* cor primária */
+  --color-brand-gold: #f2b705; /* só acento: nunca texto, ícone informativo ou foco em fundo claro (1,8:1) */
+  --color-brand-soft: #eaf1fe; /* fundos suaves: selecionado, destaque, estados vazios */
+
+  /* Derivados */
+  /* Fundo de botão com texto branco. Um ponto mais escuro que o brand-blue: #2F6BFF dá 4,499:1
+     com branco (reprova o AA por pouco); #2F6AFE dá 4,55:1 e é visualmente igual. */
+  --color-primary: #2f6afe;
+  --color-primary-hover: #2558d9; /* hover; texto e links azuis sobre branco (6,0:1) */
+  --color-primary-strong: #1e47b8; /* texto azul sobre brand-soft (7,0:1) */
+  --color-text: #1f2937; /* corpo (14,7:1) */
+  --color-text-heading: #0e1a3a; /* títulos */
+  --color-text-muted: #5b6475; /* secundário (6,0:1 no branco) */
+  --color-bg: #f6f8fc; /* fundo da página */
+  --color-surface: #ffffff; /* cartões e tabelas */
+  --color-border: #d5dce8; /* divisórias e bordas de cartão */
+  --color-border-input: #7c879b; /* borda de campos (3,6:1) */
+  --color-sidebar-hover: #1b2b55; /* hover e item ativo no menu lateral */
+  --color-focus-ring: #2f6bff;
+  --color-focus-ring-navy: #2f6bff; /* foco dentro do menu e do cabeçalho em navy */
+  --color-danger: #b91c1c; /* erro e ações destrutivas, com texto branco (6,5:1) */
+  --color-danger-hover: #991b1b;
+  /* Fundos de botão, que não mudam com o tema: texto branco sempre por cima (os tokens acima
+     viram tons claros no modo escuro, porque também são usados como cor de texto) */
+  --color-primary-pressed: #2558d9; /* botão primário em hover (6,0:1 com branco) */
+  --color-danger-fill: #b91c1c; /* botão de ação destrutiva (6,5:1 com branco) */
+  --color-danger-fill-hover: #991b1b;
+
+  /* Estados (texto sobre fundo, pelo menos 5:1) */
+  --color-disponivel: #166534;
+  --color-disponivel-bg: #dcfce7;
+  --color-solicitado: #9a3412;
+  --color-solicitado-bg: #ffedd5;
+  --color-reservado: #854d0e;
+  --color-reservado-bg: #fef3c7;
+  --color-emprestado: #1e47b8;
+  --color-emprestado-bg: #dbe7ff;
+  --color-atrasado: #b91c1c;
+  --color-atrasado-bg: #fee2e2;
+  --color-manutencao: #6b21a8;
+  --color-manutencao-bg: #f3e8ff;
+
+  /* Tons para avisos e ícones de histórico, reaproveitando os estados */
+  --color-ok: var(--color-disponivel);
+  --color-ok-soft: var(--color-disponivel-bg);
+  --color-warn: var(--color-reservado);
+  --color-warn-soft: var(--color-reservado-bg);
+  --color-info: var(--color-emprestado);
+  --color-info-soft: var(--color-emprestado-bg);
+  --color-maint: var(--color-manutencao);
+  --color-maint-soft: var(--color-manutencao-bg);
+  --color-danger-soft: var(--color-atrasado-bg);
+
+  --radius-control: 0.625rem; /* 10 px: botões e campos */
+  --radius-card: 0.75rem; /* 12 px: cartões */
+
+  --shadow-pop: 0 8px 24px -12px rgb(14 26 58 / 0.22), 0 1px 3px rgb(14 26 58 / 0.06);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-text-heading;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  :where(aside, header) :focus-visible {
+    outline-color: var(--color-focus-ring-navy);
+  }
+  /* O painel de acessibilidade abre dentro do cabeçalho, mas é um diálogo de fundo claro */
+  .modal :focus-visible {
+    outline-color: var(--color-focus-ring);
+  }
+
+  ::selection {
+    background: var(--color-brand-soft);
+    color: var(--color-text-heading);
+  }
+
+  /* Ícones do Material: tamanho padrão alinhado ao texto */
+  .mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+}
+
+@layer components {
+  /* ---------- Ícones ---------- */
+  .mat-icon.icon-xs {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+  .mat-icon.icon-sm {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+  }
+  .mat-icon.icon-lg {
+    font-size: 26px;
+    width: 26px;
+    height: 26px;
+  }
+  .mat-icon.icon-xl {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  /* ---------- Botões ---------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-control px-4 h-10 text-sm font-medium whitespace-nowrap select-none cursor-pointer transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-sm {
+    @apply h-8 px-3 text-[0.8125rem] gap-1.5;
+  }
+  .btn-lg {
+    @apply h-12 px-5 text-[0.9375rem];
+  }
+  .btn-block {
+    @apply w-full;
+  }
+  .btn-primary,
+  .btn-ok {
+    @apply bg-primary text-white hover:bg-primary-pressed active:bg-primary-pressed;
+  }
+  .btn-secondary {
+    @apply bg-surface text-text-heading border border-border-input hover:bg-brand-soft;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-primary-hover hover:bg-brand-soft hover:text-primary-strong;
+  }
+  .btn-danger {
+    @apply bg-danger-fill text-white hover:bg-danger-fill-hover;
+  }
+  .btn-danger-ghost {
+    @apply bg-transparent text-danger hover:bg-danger-soft;
+  }
+  .btn-icon {
+    @apply inline-flex items-center justify-center size-9 rounded-control text-text-muted hover:bg-brand-soft hover:text-text-heading cursor-pointer transition-colors;
+  }
+  /* Botão de ícone sobre o navy (menu lateral e cabeçalho) */
+  .btn-icon-escuro {
+    @apply text-white/80 hover:bg-sidebar-hover hover:text-white;
+  }
+
+  /* ---------- Superfícies ---------- */
+  .card {
+    @apply bg-surface border border-border rounded-card;
+  }
+  .card-pad {
+    @apply p-5 sm:p-6;
+  }
+  .card-header {
+    @apply flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-border;
+  }
+  .card-title {
+    @apply font-display text-[1.0625rem] font-semibold text-text-heading;
+  }
+  /* Título de seção dentro da página (fora de cartão) */
+  .section-title {
+    @apply font-display text-xl font-semibold text-text-heading;
+  }
+  .divider {
+    @apply border-t border-border;
+  }
+
+  /* ---------- Cabeçalho de página ---------- */
+  .page {
+    @apply flex flex-col gap-8;
+  }
+  .page-header {
+    @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
+  }
+  .page-eyebrow {
+    @apply font-mono text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-text-muted;
+  }
+  /* Título de tela com a assinatura da marca: um traço dourado curto embaixo, como o
+     ponteiro do relógio do logo. É só acento (não é texto), então o 1,8:1 do dourado não importa. */
+  .page-title {
+    @apply font-display text-[1.875rem] sm:text-[2.25rem] leading-[1.15] font-semibold text-text-heading pb-3;
+    letter-spacing: -0.015em;
+    background: linear-gradient(var(--color-brand-gold), var(--color-brand-gold)) left bottom / 2rem 3px no-repeat;
+  }
+  /* Topo de boas-vindas (Painel e Catálogo): fundo brand-soft com o ícone da marca.
+     O quadrado do ícone tem a mesma cor do fundo, então só o P azul e o relógio aparecem. */
+  .page-hero {
+    @apply flex flex-col gap-5 rounded-card bg-brand-soft px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8;
+  }
+  .page-subtitle {
+    @apply mt-3 text-[0.9375rem] leading-relaxed text-text-muted max-w-2xl;
+  }
+  .back-link {
+    @apply inline-flex items-center gap-1 text-sm font-medium text-primary-hover hover:text-primary-strong transition-colors;
+  }
+
+  /* ---------- Formulários ---------- */
+  .field {
+    @apply flex flex-col gap-1.5;
+  }
+  .label {
+    @apply text-[0.8125rem] font-medium text-text;
+  }
+  .hint {
+    @apply text-xs text-text-muted;
+  }
+  .field-error {
+    @apply text-xs font-medium text-danger flex items-center gap-1;
+  }
+  .input,
+  .select,
+  .textarea {
+    @apply w-full rounded-control border border-border-input bg-surface px-3.5 text-sm text-text placeholder:text-text-muted transition-colors hover:border-brand-navy focus:border-primary disabled:bg-bg disabled:text-text-muted;
+  }
+  .input,
+  .select {
+    @apply h-10;
+  }
+  .textarea {
+    @apply py-2.5 min-h-24 resize-y;
+  }
+  .input-invalid {
+    @apply border-danger focus:border-danger;
+  }
+  .input-group {
+    @apply relative flex items-center;
+  }
+  .input-group > .mat-icon:first-child {
+    @apply absolute left-3 text-text-muted pointer-events-none;
+  }
+  .input-group > .input {
+    @apply pl-10;
+  }
+
+  /* ---------- Tabelas ---------- */
+  .table-wrap {
+    @apply overflow-x-auto;
+  }
+  .table {
+    @apply w-full text-sm text-left border-collapse;
+  }
+  .table th {
+    @apply px-5 py-3 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-text-muted bg-bg border-b border-border whitespace-nowrap;
+  }
+  .table td {
+    @apply px-5 py-3.5 border-b border-border align-middle;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table tbody tr {
+    @apply transition-colors hover:bg-brand-soft/60;
+  }
+
+  /* ---------- Etiquetas e contadores ---------- */
+  .tag {
+    @apply inline-flex items-center rounded-md border border-border bg-bg px-1.5 py-0.5 font-mono text-[0.75rem] text-text-muted whitespace-nowrap;
+  }
+  .count {
+    @apply inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-primary text-white font-mono text-[0.6875rem] font-semibold tabular-nums;
+  }
+  .avatar {
+    @apply inline-flex items-center justify-center shrink-0 rounded-full bg-brand-navy text-white font-display font-semibold;
+  }
+
+  /* ---------- Abas ---------- */
+  /* A linha de base é uma sombra interna: uma borda + margem negativa geraria rolagem vertical no overflow-x */
+  .tabs {
+    @apply sem-rolagem flex gap-1 overflow-x-auto overflow-y-hidden;
+    box-shadow: inset 0 -1px 0 var(--color-border);
+  }
+  .tab {
+    @apply relative inline-flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium text-text-muted whitespace-nowrap border-b-2 border-transparent hover:text-text-heading cursor-pointer transition-colors;
+  }
+  .tab-active {
+    @apply text-primary-hover border-primary;
+  }
+
+  /* ---------- Chips de filtro (sempre visíveis; o ativo em brand-soft) ---------- */
+  .chip {
+    @apply inline-flex h-9 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-medium text-text-muted transition-colors hover:border-primary hover:text-text;
+  }
+  .chip-active {
+    @apply border-primary bg-brand-soft text-primary-strong hover:text-primary-strong;
+  }
+
+  /* ---------- Avisos ---------- */
+  .alert {
+    @apply flex items-start gap-3 rounded-control border px-4 py-3 text-sm;
+  }
+  .alert > .mat-icon {
+    @apply mt-px;
+  }
+  .alert-info {
+    @apply bg-info-soft border-info/20 text-info;
+  }
+  .alert-ok {
+    @apply bg-ok-soft border-ok/20 text-ok;
+  }
+  .alert-warn {
+    @apply bg-warn-soft border-warn/25 text-warn;
+  }
+  .alert-danger {
+    @apply bg-danger-soft border-danger/20 text-danger;
+  }
+
+  /* ---------- Estado vazio ---------- */
+  .empty {
+    @apply flex flex-col items-center justify-center gap-2 px-6 py-12 text-center;
+  }
+  .empty > .mat-icon {
+    @apply box-content p-3 rounded-full bg-brand-soft text-primary-strong mb-1;
+  }
+  .empty-title {
+    @apply font-display text-base font-semibold text-text-heading;
+  }
+  .empty-text {
+    @apply text-sm text-text-muted max-w-sm;
+  }
+
+  /* ---------- Indicadores ---------- */
+  .stat {
+    @apply bg-surface border border-border rounded-card p-5 flex flex-col gap-1;
+  }
+  .stat-label {
+    @apply text-[0.8125rem] font-medium text-text-muted;
+  }
+  .stat-value {
+    @apply font-display text-4xl font-semibold tabular-nums tracking-tight text-text-heading;
+  }
+
+  /* ---------- Diálogos ---------- */
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-brand-navy/45 p-0 sm:p-4;
+  }
+  .modal {
+    @apply w-full sm:max-w-md bg-surface rounded-t-card sm:rounded-card shadow-pop p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto;
+  }
+  .modal-title {
+    @apply font-display text-lg font-semibold;
+  }
+}
+
+/* ==========================================================================
+   Acessibilidade (painel no cabeçalho; preferências em lib/acessibilidade.ts)
+   O serviço Acessibilidade põe data-tema, data-contraste, data-movimento e data-espaco no <html>
+   e o tamanho do texto em html { font-size }. Aqui ficam só os valores de cada opção.
+   Os pares de cor de cada tema são conferidos por `npm run contraste` (WCAG AA).
+   ========================================================================== */
+
+/* ---- Modo escuro: mesmos tokens, valores para fundo escuro ----
+   O navy da marca (menu, cabeçalho, QR code) e o dourado não mudam. */
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+
+  --color-brand-soft: #182753;
+  --color-primary-hover: #9bb8ff; /* links e ícones azuis sobre a superfície escura */
+  --color-primary-strong: #b9cdff; /* texto azul sobre brand-soft */
+  --color-text: #e6ebf5;
+  --color-text-heading: #ffffff;
+  --color-text-muted: #aab5cc;
+  --color-bg: #0a1126;
+  --color-surface: #121c38;
+  --color-border: #2b3a62;
+  --color-border-input: #8390ad;
+  --color-focus-ring: #9bb8ff;
+  --color-danger: #fca5a5; /* texto de erro; o fundo do botão é danger-fill */
+  --color-danger-hover: #fecaca;
+
+  --color-disponivel: #86efac;
+  --color-disponivel-bg: #12351f;
+  --color-solicitado: #fdba74;
+  --color-solicitado-bg: #3a1d0c;
+  --color-reservado: #fcd34d;
+  --color-reservado-bg: #36290a;
+  --color-emprestado: #a9c2ff;
+  --color-emprestado-bg: #1a2c5c;
+  --color-atrasado: #fca5a5;
+  --color-atrasado-bg: #3f1414;
+  --color-manutencao: #d8b4fe;
+  --color-manutencao-bg: #2e1650;
+
+  --shadow-pop: 0 8px 24px -12px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+:root[data-tema='escuro'] .modal {
+  border: 1px solid var(--color-border);
+}
+
+/* O logotipo horizontal oficial é navy: no escuro ele ganha um fundo claro, como uma etiqueta */
+:root[data-tema='escuro'] .logo-claro {
+  background: #ffffff;
+  border-radius: var(--radius-control);
+  padding: 0.5rem 0.75rem;
+}
+
+/* ---- Alto contraste: preto no branco, bordas firmes, foco mais grosso ---- */
+:root[data-contraste='alto'] {
+  --color-brand-soft: #e2ebff;
+  --color-primary: #1d3fae;
+  --color-primary-hover: #1d3fae;
+  --color-primary-strong: #102a80;
+  --color-primary-pressed: #102a80;
+  --color-text: #000000;
+  --color-text-heading: #000000;
+  --color-text-muted: #2b3342;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-border: #4b5567;
+  --color-border-input: #1f2937;
+  --color-focus-ring: #1d3fae;
+  --color-focus-ring-navy: #ffd84d;
+  --color-danger: #8f1111;
+  --color-danger-hover: #6f0d0d;
+  --color-danger-fill: #8f1111;
+  --color-danger-fill-hover: #6f0d0d;
+
+  --color-disponivel: #0b3d1c;
+  --color-disponivel-bg: #d3f5de;
+  --color-solicitado: #6b2307;
+  --color-solicitado-bg: #ffe4c7;
+  --color-reservado: #5c3305;
+  --color-reservado-bg: #fdecaa;
+  --color-emprestado: #102a80;
+  --color-emprestado-bg: #d6e3ff;
+  --color-atrasado: #8f1111;
+  --color-atrasado-bg: #fdd5d5;
+  --color-manutencao: #4a1380;
+  --color-manutencao-bg: #ead9ff;
+
+  --shadow-pop: none;
+}
+
+:root[data-tema='escuro'][data-contraste='alto'] {
+  --color-brand-soft: #1a2a60;
+  --color-primary: #2f6afe;
+  --color-primary-hover: #c2d4ff;
+  --color-primary-strong: #dbe6ff;
+  --color-primary-pressed: #2558d9;
+  --color-text: #ffffff;
+  --color-text-heading: #ffffff;
+  --color-text-muted: #dfe5f2;
+  --color-bg: #000000;
+  --color-surface: #070b18;
+  --color-border: #aab5cc;
+  --color-border-input: #d3dbec;
+  --color-focus-ring: #ffd84d;
+  --color-focus-ring-navy: #ffd84d;
+  --color-danger: #ffc2c2;
+  --color-danger-hover: #ffe0e0;
+  --color-danger-fill: #b91c1c;
+  --color-danger-fill-hover: #991b1b;
+
+  --color-disponivel: #b7f7ca;
+  --color-disponivel-bg: #072913;
+  --color-solicitado: #ffd3a8;
+  --color-solicitado-bg: #2e1506;
+  --color-reservado: #ffe58a;
+  --color-reservado-bg: #2b2007;
+  --color-emprestado: #cfdcff;
+  --color-emprestado-bg: #112252;
+  --color-atrasado: #ffc2c2;
+  --color-atrasado-bg: #330d0d;
+  --color-manutencao: #ead9ff;
+  --color-manutencao-bg: #240f40;
+}
+
+:root[data-contraste='alto'] :focus-visible {
+  outline-width: 3px;
+}
+:root[data-contraste='alto'] .card,
+:root[data-contraste='alto'] .stat,
+:root[data-contraste='alto'] .modal {
+  border-color: var(--color-border-input);
+}
+:root[data-contraste='alto'] .btn-secondary,
+:root[data-contraste='alto'] .chip {
+  border-color: var(--color-text);
+}
+
+/* ---- Mais espaço entre as linhas e as palavras (WCAG 1.4.12) ----
+   Fica fora das camadas do Tailwind de propósito: assim vale sobre as classes leading-*. */
+:root[data-espaco='amplo'] body,
+:root[data-espaco='amplo'] :is(p, li, td, th, dd, label, .hint, .label, .alert, .empty-text, .page-subtitle) {
+  line-height: 1.9;
+  word-spacing: 0.1em;
+}
+
+/* ---- Menos animação: pelo painel ou pelo "reduzir movimento" do sistema ---- */
+:root[data-movimento='reduzido'] *,
+:root[data-movimento='reduzido'] *::before,
+:root[data-movimento='reduzido'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Impressão: quando existe uma .area-impressao na tela (etiqueta do item), só ela vai para o papel */
+@media print {
+  body:has(.area-impressao) * {
+    visibility: hidden;
+  }
+  body:has(.area-impressao) .area-impressao,
+  body:has(.area-impressao) .area-impressao * {
+    visibility: visible;
+  }
+  body:has(.area-impressao) .area-impressao {
+    position: fixed;
+    left: 0;
+    top: 0;
+  }
+  /*
+   * Comprovante: é mais alto que a etiqueta, então não fica fixo (cortaria no fim da folha).
+   * Tudo o que não é ele nem o caminho até ele sai da página, e ele cabe numa folha só.
+   */
+  body:has(.comprovante-papel) :not(:has(.comprovante-papel)):not(.comprovante-papel, .comprovante-papel *) {
+    display: none !important;
+  }
+  :root:has(.comprovante-papel),
+  body:has(.comprovante-papel) {
+    background: #ffffff !important;
+  }
+  body:has(.comprovante-papel) :has(.comprovante-papel) {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    background: none !important;
+  }
+  body:has(.comprovante-papel) .comprovante-papel {
+    position: static;
+    margin: 0 auto;
+    max-width: 105mm;
+    zoom: 0.82;
+    break-inside: avoid;
+    border: 1px solid #d5dce8;
+  }
+  /* Comprovante: sempre em papel claro, mesmo com o tema escuro ou o alto contraste ligados */
+  .comprovante-papel {
+    --color-surface: #ffffff;
+    --color-text: #1f2937;
+    --color-text-heading: #0e1a3a;
+    --color-text-muted: #5b6475;
+    --color-border: #d5dce8;
+    --color-brand-soft: #eaf1fe;
+    --color-ok: #166534;
+    --color-ok-soft: #dcfce7;
+    --color-warn: #854d0e;
+    --color-warn-soft: #fef3c7;
+    box-shadow: none;
+    color: var(--color-text);
+    background: var(--color-surface);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+@utility rounded-control {
+  border-radius: var(--radius-control);
+}
+@utility rounded-card {
+  border-radius: var(--radius-card);
+}
+@utility rounded-t-card {
+  border-top-left-radius: var(--radius-card);
+  border-top-right-radius: var(--radius-card);
+}
+@utility shadow-pop {
+  box-shadow: var(--shadow-pop);
+}
+@utility sem-rolagem {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---- VLibras (opcional) ----
+   O widget do governo cria elementos no <body> que não dá para desmontar. Quando a pessoa desliga
+   (ou ele não carregou), o serviço Vlibras põe data-vlibras="off" no <html> e eles somem. */
+:root[data-vlibras='off'] #vlibras-access-wrapper,
+:root[data-vlibras='off'] #vlibras-app-root {
+  display: none !important;
+}
+
+/* ---- Landing: o fluxo de um pedido aparece conforme a pessoa rola a página ----
+   Os passos só ficam escondidos quando o observador está ativo (data-animar); sem ele, ou com
+   "menos animação", tudo aparece de uma vez. */
+.fluxo-item {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+.fluxo[data-animar='true'] .fluxo-item[data-visivel='false'] {
+  opacity: 0;
+  transform: translateY(1rem);
+}
+/* Traço que liga um passo ao seguinte e se preenche quando o seguinte aparece */
+.fluxo-liga {
+  position: absolute;
+  left: 1.5rem;
+  top: 3rem;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-border);
+}
+.fluxo-liga::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary);
+  transform-origin: top;
+  transition: transform 0.6s ease 0.2s;
+}
+.fluxo[data-animar='true'] .fluxo-item[data-proximo='false'] .fluxo-liga::after {
+  transform: scaleY(0);
+}
+@media (min-width: 40rem) {
+  .fluxo-liga {
+    left: 3rem;
+    top: 1.5rem;
+    bottom: auto;
+    width: calc(100% - 1.5rem);
+    height: 2px;
+    margin: -1px 0 0;
+  }
+  .fluxo-liga::after {
+    transform-origin: left;
+  }
+  .fluxo[data-animar='true'] .fluxo-item[data-proximo='false'] .fluxo-liga::after {
+    transform: scaleX(0);
+  }
+}
