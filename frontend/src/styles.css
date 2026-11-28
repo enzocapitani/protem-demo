@@ -564,49 +564,6 @@
     left: 0;
     top: 0;
   }
-  /*
-   * Comprovante: é mais alto que a etiqueta, então não fica fixo (cortaria no fim da folha).
-   * Tudo o que não é ele nem o caminho até ele sai da página, e ele cabe numa folha só.
-   */
-  body:has(.comprovante-papel) :not(:has(.comprovante-papel)):not(.comprovante-papel, .comprovante-papel *) {
-    display: none !important;
-  }
-  :root:has(.comprovante-papel),
-  body:has(.comprovante-papel) {
-    background: #ffffff !important;
-  }
-  body:has(.comprovante-papel) :has(.comprovante-papel) {
-    margin: 0 !important;
-    padding: 0 !important;
-    min-height: 0 !important;
-    background: none !important;
-  }
-  body:has(.comprovante-papel) .comprovante-papel {
-    position: static;
-    margin: 0 auto;
-    max-width: 105mm;
-    zoom: 0.82;
-    break-inside: avoid;
-    border: 1px solid #d5dce8;
-  }
-  /* Comprovante: sempre em papel claro, mesmo com o tema escuro ou o alto contraste ligados */
-  .comprovante-papel {
-    --color-surface: #ffffff;
-    --color-text: #1f2937;
-    --color-text-heading: #0e1a3a;
-    --color-text-muted: #5b6475;
-    --color-border: #d5dce8;
-    --color-brand-soft: #eaf1fe;
-    --color-ok: #166534;
-    --color-ok-soft: #dcfce7;
-    --color-warn: #854d0e;
-    --color-warn-soft: #fef3c7;
-    box-shadow: none;
-    color: var(--color-text);
-    background: var(--color-surface);
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
 }
 
 @utility rounded-control {
