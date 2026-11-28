@@ -46,10 +46,12 @@ describe('código de devolução', () => {
   });
 
   describe('conferência', () => {
-    it('confere com o código certo, em qualquer caixa e com hífen', () => {
+    it('demonstração: qualquer código no formato confere, em qualquer caixa e com hífen', () => {
       const emp = emprestimo('e', 'a1', {codigoDevolucao: CODIGO_DEVOLUCAO});
       expect(codigoDevolucaoConfere(emp, ' p4q-9rt ')).toBe(true);
-      expect(codigoDevolucaoConfere(emp, 'P4Q9RU')).toBe(false);
+      expect(codigoDevolucaoConfere(emp, 'P4Q9RU')).toBe(true);
+      expect(codigoDevolucaoConfere(emp, 'P4Q9R')).toBe(false); // 5 caracteres
+      expect(codigoDevolucaoConfere(emp, 'P4Q9R0')).toBe(false); // 0 não faz parte do alfabeto
     });
 
     it('não confere depois de devolvido nem sem código', () => {
@@ -94,7 +96,7 @@ describe('código de devolução', () => {
       expect(buscar.emprestimo(estado, 'e').devolvidoEm).toBe(AGORA.toISOString());
     });
 
-    it.each(['', 'P4Q9RU'])('não devolve com código errado ou vazio ("%s")', (codigo) => {
+    it.each(['', 'P4Q9R', 'P4Q9R0'])('não devolve com código fora do formato ou vazio ("%s")', (codigo) => {
       const s = comEmprestimoComCodigo();
       const {estado, resultado} = registrarDevolucao(s, 'e', false, undefined, 'resp', {codigo});
       expect(resultado.sucesso).toBe(false);

@@ -43,12 +43,22 @@ export function gerarCodigoRetirada(emUso: Set<string>, aleatorio: () => number 
   }
 }
 
+/**
+ * Versão de demonstração: qualquer código no formato certo (6 letras ou números do alfabeto
+ * acima) passa, para a apresentação não travar num dígito errado. O código de verdade
+ * continua sendo gerado e aparece em Meus códigos.
+ */
+export function codigoNoFormato(digitado: string): boolean {
+  const codigo = normalizarCodigo(digitado);
+  return codigo.length === TAMANHO_CODIGO && [...codigo].every((c) => ALFABETO_CODIGO.includes(c));
+}
+
 /** O código digitado libera a retirada deste pedido? */
 export function codigoConfere(solicitacao: Solicitacao, digitado: string): boolean {
   return (
     solicitacao.status === 'aprovada' &&
     !!solicitacao.codigoRetirada &&
-    normalizarCodigo(digitado) === solicitacao.codigoRetirada
+    codigoNoFormato(digitado)
   );
 }
 
@@ -57,7 +67,7 @@ export function codigoDevolucaoConfere(emprestimo: Emprestimo, digitado: string)
   return (
     !emprestimo.devolvidoEm &&
     !!emprestimo.codigoDevolucao &&
-    normalizarCodigo(digitado) === emprestimo.codigoDevolucao
+    codigoNoFormato(digitado)
   );
 }
 

@@ -40,10 +40,12 @@ describe('código de retirada', () => {
     expect(normalizarCodigo(' k7p-m4x ')).toBe('K7PM4X');
   });
 
-  it('confere só em pedido aprovado e com o código certo', () => {
+  it('demonstração: confere só em pedido aprovado e com código no formato', () => {
     const aprovado = solicitacao('p', 'a1', {status: 'aprovada', codigoRetirada: 'K7PM4X'});
     expect(codigoConfere(aprovado, 'k7pm4x')).toBe(true);
-    expect(codigoConfere(aprovado, 'K7PM4Y')).toBe(false);
+    expect(codigoConfere(aprovado, 'K7PM4Y')).toBe(true);
+    expect(codigoConfere(aprovado, 'K7PM4')).toBe(false);
+    expect(codigoConfere(aprovado, 'K7PM40')).toBe(false);
     expect(codigoConfere({...aprovado, status: 'concluida'}, 'K7PM4X')).toBe(false);
     expect(codigoConfere({...aprovado, codigoRetirada: undefined}, '')).toBe(false);
   });

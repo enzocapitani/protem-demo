@@ -66,7 +66,7 @@ describe('regras de retirada e devolução', () => {
     });
 
     describe('código de retirada', () => {
-      it.each(['', 'K7PM4Y', 'ABCDEF'])('não libera com código errado ou vazio ("%s")', (codigo) => {
+      it.each(['', 'K7PM4', 'K7PM40'])('não libera com código fora do formato ou vazio ("%s")', (codigo) => {
         const s = comPedidoAprovado();
         const {estado, resultado} = registrarRetirada(s, 'a1', 'resp', codigo);
         expect(resultado.sucesso).toBe(false);
