@@ -20,7 +20,7 @@
       </div>
 
       <div class="flex items-center gap-1 sm:gap-2">
-        <!-- Códigos e comprovantes ficam à mão, no topo de qualquer tela -->
+        <!-- Os códigos ficam à mão, no topo de qualquer tela -->
         <a
           routerLink="/codigos"
           routerLinkActive="!bg-sidebar-hover !text-white"
@@ -33,16 +33,6 @@
             <span class="count absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 text-[0.625rem] lg:static lg:h-5 lg:min-w-5">{{ totalCodigos() }}</span>
           }
         </a>
-        <a
-          routerLink="/comprovantes"
-          routerLinkActive="!bg-sidebar-hover !text-white"
-          class="inline-flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-medium text-white/80 transition-colors hover:bg-sidebar-hover hover:text-white lg:px-3.5"
-          aria-label="Meus comprovantes"
-        >
-          <mat-icon svgIcon="receipt_long" aria-hidden="true" />
-          <span class="hidden lg:inline" aria-hidden="true">Comprovantes</span>
-        </a>
-        <app-botao-acessibilidade [escuro]="true" />
         <a routerLink="/notificacoes" class="btn-icon btn-icon-escuro relative hidden md:inline-flex" aria-label="Notificações">
           <mat-icon svgIcon="notifications_none" />
           @if (store.totalNaoLidas() > 0) {
@@ -81,15 +71,6 @@
               >
                 <mat-icon class="icon-sm text-text-muted" svgIcon="person_outline" />
                 Meu perfil
-              </a>
-              <a
-                routerLink="/como-usar"
-                (click)="menuAberto.set(false)"
-                role="menuitem"
-                class="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-brand-soft"
-              >
-                <mat-icon class="icon-sm text-text-muted" svgIcon="menu_book" />
-                Como usar
               </a>
               <button
                 type="button"

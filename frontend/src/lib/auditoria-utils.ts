@@ -25,7 +25,6 @@ export const TIPOS_EVENTO: Record<TipoEventoAuditoria, {rotulo: string; icone: s
   retirada: {rotulo: 'Retirada', icone: 'outbox', grupo: 'movimentacao'},
   devolucao: {rotulo: 'Devolução', icone: 'move_to_inbox', grupo: 'movimentacao'},
   devolucao_avaria: {rotulo: 'Devolução com avaria', icone: 'build', grupo: 'movimentacao'},
-  comprovante_validado: {rotulo: 'Comprovante validado', icone: 'verified', grupo: 'movimentacao'},
   item_enviado_tecnico: {rotulo: 'Enviado ao técnico', icone: 'engineering', grupo: 'acervo'},
   laudo_tecnico: {rotulo: 'Laudo do técnico', icone: 'assignment_turned_in', grupo: 'acervo'},
   item_consertado: {rotulo: 'Item consertado', icone: 'handyman', grupo: 'acervo'},

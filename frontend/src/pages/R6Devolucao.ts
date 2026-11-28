@@ -112,7 +112,7 @@ export class R6Devolucao {
     }
     // Volta ao painel com mensagem de sucesso
     this.router.navigate(['/painel'], {
-      state: {sucesso: res.mensagem, nota: res.nota, comprovante: {tipo: 'devolucao', emprestimoId: emp.id}},
+      state: {sucesso: res.mensagem, nota: res.nota},
     });
   }
 

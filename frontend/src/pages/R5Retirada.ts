@@ -67,7 +67,6 @@ export class R5Retirada {
     this.router.navigate(['/painel'], {
       state: {
         sucesso: `Retirada registrada com sucesso para "${it.nome}". O prazo oficial começou a contar agora.`,
-        comprovante: res.emprestimoId ? {tipo: 'retirada', emprestimoId: res.emprestimoId} : undefined,
       },
     });
   }

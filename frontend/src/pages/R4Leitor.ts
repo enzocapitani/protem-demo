@@ -16,7 +16,6 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { StatusItem } from '../types/models';
 import { RetornoLeitor } from '../services/retorno-leitor.service';
 import { ResultadoLeitura } from '../lib/acessibilidade';
-import { lerCodigoComprovante } from '../lib/comprovante';
 
 @Component({
   selector: 'app-r4-leitor',
@@ -182,7 +181,6 @@ export class R4Leitor {
    * - item "reservado" -> leva a /painel/retirada/:itemId (R5)
    * - item "emprestado" ou "atrasado" -> leva a /painel/devolucao/:itemId (R6)
    * - qualquer outro estado, ou código inexistente -> mostra um aviso claro
-   * - código (ou QR) de comprovante -> leva a /painel/validar-comprovante
    */
   private rotearCodigo(codigo: string, daCamera = false) {
     const trimmed = (codigo || '').trim().toUpperCase();
@@ -201,14 +199,6 @@ export class R4Leitor {
       (i) => i.codigoQr.toUpperCase() === trimmed || i.patrimonio.toUpperCase() === trimmed
     );
 
-    // Não é item: pode ser o QR (ou o código) de um comprovante, que abre a validação
-    const codigoComprovante = item ? null : lerCodigoComprovante(codigo);
-    if (codigoComprovante) {
-      this.confirmarLeitura('Lido: comprovante. Abrindo a validação.');
-      this.pararCamera();
-      this.router.navigate(['/painel/validar-comprovante'], { queryParams: { codigo: codigoComprovante } });
-      return;
-    }
 
     if (!item) {
       this.avisar('erro', `Nenhum item com o código "${codigo.trim()}". Confira o patrimônio na etiqueta.`);

@@ -6,7 +6,6 @@ import {formatDateShort, formatRelativeTime, parseDate} from '../lib/date-utils'
 import {StatusBadge} from '../components/status-badge/status-badge';
 import {BrandLogo} from '../components/brand-logo/brand-logo';
 import {plural} from '../lib/categoria-utils';
-import {TipoComprovante} from '../lib/comprovante';
 import {atrasados, devolucoesDeHoje, emprestadosNoPrazo, maisPedidos, taxaDeAtraso, usoDoAcervo} from '../lib/resumo-painel';
 
 interface LinhaDeAcao {
@@ -45,8 +44,6 @@ export class R1Painel {
   /** Complemento em destaque (ex.: o item devolvido voltou com avaria). */
 
   readonly notaSucesso = signal<string | null>(null);
-  /** Retirada ou devolução que acabou de ser registrada: o aviso oferece o comprovante. */
-  readonly comprovanteSucesso = signal<{tipo: TipoComprovante; emprestimoId: string} | null>(null);
   /** "Ver todos" de cada lista: o botão já diz quantos itens existem, nada fica escondido sem aviso. */
   readonly verTodos = signal<Record<string, boolean>>({});
 
@@ -65,12 +62,11 @@ export class R1Painel {
   constructor() {
     const nav = this.router.getCurrentNavigation();
     const estado = (nav?.extras?.state ?? (typeof history !== 'undefined' ? history.state : null)) as
-      | {sucesso?: string; nota?: string; comprovante?: {tipo: TipoComprovante; emprestimoId: string}}
+      | {sucesso?: string; nota?: string}
       | null;
     if (estado?.sucesso) {
       this.mensagemSucesso.set(estado.sucesso);
       this.notaSucesso.set(estado.nota ?? null);
-      this.comprovanteSucesso.set(estado.comprovante ?? null);
     }
   }
 
@@ -109,7 +105,6 @@ export class R1Painel {
       return;
     }
     this.erroAprovacao.set(null);
-    this.comprovanteSucesso.set(null);
     this.notaSucesso.set(null);
     this.mensagemSucesso.set('Pedido aprovado. O item ficou reservado e a pessoa já vê o código de retirada.');
   }

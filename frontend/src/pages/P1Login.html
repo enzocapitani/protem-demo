@@ -32,9 +32,6 @@
 
   <!-- Formulário -->
   <main class="relative flex flex-col justify-center px-5 py-12 sm:px-12">
-    <div class="absolute right-3 top-3 sm:right-6 sm:top-6">
-      <app-botao-acessibilidade />
-    </div>
     <div class="mx-auto w-full max-w-sm">
       <app-brand-logo class="mb-10" variante="horizontal" [tamanho]="56" [comSubtitulo]="true" />
 
@@ -99,21 +96,6 @@
         </a>
       </p>
 
-      <!-- Primeira vez: leva ao passo a passo completo, por perfil -->
-      <a
-        routerLink="/como-usar"
-        class="group mt-6 flex items-center gap-3 rounded-card border border-border bg-brand-soft p-3.5 transition-colors hover:border-primary"
-      >
-        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-navy text-white" aria-hidden="true">
-          <mat-icon class="icon-sm" svgIcon="menu_book" />
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="block font-semibold text-text-heading">Primeira vez por aqui?</span>
-          <span class="block text-sm text-text-muted">Veja como usar, para quem pede ou para quem gerencia.</span>
-        </span>
-        <mat-icon class="icon-sm shrink-0 text-primary-hover transition-transform group-hover:translate-x-0.5" svgIcon="arrow_forward" aria-hidden="true" />
-      </a>
-
       <section class="mt-10 rounded-card border border-dashed border-border-input p-4" aria-labelledby="demo-titulo">
         <p id="demo-titulo" class="page-eyebrow">Acesso rápido de demonstração</p>
         <div class="mt-3 grid grid-cols-3 gap-2">
@@ -130,10 +112,6 @@
           }
         </div>
       </section>
-
-      <p class="mt-8 text-center text-sm text-text-muted">
-        <a routerLink="/acessibilidade" class="font-medium text-primary-hover hover:underline">Sobre a acessibilidade</a>
-      </p>
     </div>
   </main>
 

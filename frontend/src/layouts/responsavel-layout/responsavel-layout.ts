@@ -8,7 +8,6 @@ import {RelogioFlutuante} from '../../components/relogio-flutuante/relogio-flutu
 import {BrandLogo} from '../../components/brand-logo/brand-logo';
 import {AvisoApi} from '../../components/aviso-api/aviso-api';
 import {iniciais} from '../../lib/texto-utils';
-import {BotaoAcessibilidade} from '../../components/painel-acessibilidade/botao-acessibilidade';
 
 interface NavItem {
   rotulo: string;
@@ -27,7 +26,7 @@ interface NavGrupo {
 @Component({
   selector: 'app-responsavel-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, MatIconModule, RelogioFlutuante, BrandLogo, AvisoApi, BotaoAcessibilidade],
+  imports: [RouterOutlet, RouterLink, MatIconModule, RelogioFlutuante, BrandLogo, AvisoApi],
   templateUrl: './responsavel-layout.html',
 })
 export class ResponsavelLayout {
@@ -59,7 +58,6 @@ export class ResponsavelLayout {
           tambemEm: ['/painel/retirada'],
         },
         {rotulo: 'Leitor de QR code', rota: '/painel/leitor', icone: 'qr_code_scanner', tambemEm: ['/painel/devolucao']},
-        {rotulo: 'Validar comprovante', rota: '/painel/validar-comprovante', icone: 'verified'},
       ],
     },
     {
@@ -87,7 +85,7 @@ export class ResponsavelLayout {
           tambemEm: ['/painel/contas'],
         },
         // Histórico: o caminho de cada pedido. Relatórios: visão da instituição e auditoria
-        {rotulo: 'Histórico', rota: '/painel/historico', icone: 'history', tambemEm: ['/painel/comprovante']},
+        {rotulo: 'Histórico', rota: '/painel/historico', icone: 'history'},
         {rotulo: 'Relatórios', rota: '/painel/relatorios', icone: 'insights'},
         {rotulo: 'Configurações', rota: '/painel/configuracoes', icone: 'tune'},
       ],

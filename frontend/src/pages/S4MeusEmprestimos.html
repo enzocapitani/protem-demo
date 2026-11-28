@@ -58,14 +58,6 @@
              @if (emp.codigoDevolucao) {
                <app-codigo-oculto [codigo]="emp.codigoDevolucao" rotulo="Código de devolução" />
              }
-             <a
-               [routerLink]="['/comprovante', 'retirada', emp.id]"
-               class="inline-flex items-center gap-1.5 text-sm font-medium text-primary-hover hover:underline"
-               [attr.aria-label]="'Comprovante de retirada: ' + (item?.nome || 'item')"
-             >
-               <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
-               Comprovante
-             </a>
            </div>
            <app-linha-do-tempo class="mt-4 border-t border-border pt-4" [etapas]="etapasDe(emp)" />
           </li>
@@ -157,16 +149,6 @@
                 {{ formatarData(hist.dataEvento) }}@if (hist.detalhe) { · {{ hist.detalhe }}}
               </p>
             </div>
-            @if (hist.tipo === 'emprestimo') {
-              <a
-                [routerLink]="['/comprovante', 'devolucao', hist.id]"
-                class="inline-flex shrink-0 items-center gap-1.5 self-start text-sm font-medium text-primary-hover hover:underline sm:self-auto"
-                [attr.aria-label]="'Comprovante de devolução: ' + (hist.item?.nome || 'item')"
-              >
-                <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
-                Comprovante
-              </a>
-            }
             <span class="inline-flex shrink-0 self-start rounded-full px-2.5 py-0.5 text-xs font-medium sm:self-auto {{ sit.classe }}">
               {{ hist.rotuloSituacao }}
             </span>

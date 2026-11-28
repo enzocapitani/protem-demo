@@ -5,12 +5,11 @@ import {DomSanitizer} from '@angular/platform-browser';
 import {ICONES} from './icones';
 import {Acessibilidade} from '../services/acessibilidade.service';
 import {Vlibras} from '../services/vlibras.service';
-import {PainelAcessibilidade} from '../components/painel-acessibilidade/painel-acessibilidade';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
-  imports: [RouterOutlet, PainelAcessibilidade],
+  imports: [RouterOutlet],
   templateUrl: './app.html',
 })
 export class App {

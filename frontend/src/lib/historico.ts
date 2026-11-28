@@ -44,9 +44,9 @@ export interface LinhaHistorico {
   item: string;
   patrimonio: string;
   itemId: string;
-  /** Empréstimo do pedido, quando o item foi retirado (abre o comprovante). */
+  /** Empréstimo do pedido, quando o item foi retirado. */
   emprestimoId?: string;
-  /** O item já voltou: o comprovante mais recente é o de devolução. */
+  /** O item já voltou. */
   devolvido: boolean;
   data: string; // data do pedido (ou da retirada, se não houver pedido)
   etapas: EtapaHistorico[];

@@ -27,16 +27,6 @@ export const routes: Routes = [
     loadComponent: () => import('../pages/P2Cadastro').then((m) => m.P2Cadastro),
   },
   {
-    path: 'acessibilidade',
-    title: 'Acessibilidade · Protem',
-    loadComponent: () => import('../pages/P4Acessibilidade').then((m) => m.P4Acessibilidade),
-  },
-  {
-    path: 'como-usar',
-    title: 'Como usar · Protem',
-    loadComponent: () => import('../pages/P5ComoUsar').then((m) => m.P5ComoUsar),
-  },
-  {
     path: 'aguardando',
     title: 'Aguardando aprovação · Protem',
     loadComponent: () => import('../pages/P3Aguardando').then((m) => m.P3Aguardando),
@@ -79,16 +69,6 @@ export const routes: Routes = [
         path: 'codigos',
         title: 'Meus códigos · Protem',
         loadComponent: () => import('../pages/S7MeusCodigos').then((m) => m.S7MeusCodigos),
-      },
-      {
-        path: 'comprovantes',
-        title: 'Meus comprovantes · Protem',
-        loadComponent: () => import('../pages/S8MeusComprovantes').then((m) => m.S8MeusComprovantes),
-      },
-      {
-        path: 'comprovante/:tipo/:id',
-        title: 'Comprovante · Protem',
-        loadComponent: () => import('../pages/C1Comprovante').then((m) => m.C1Comprovante),
       },
     ],
   },
@@ -200,16 +180,6 @@ export const routes: Routes = [
         path: 'historico',
         title: 'Histórico · Protem',
         loadComponent: () => import('../pages/R18Historico').then((m) => m.R18Historico),
-      },
-      {
-        path: 'validar-comprovante',
-        title: 'Validar comprovante · Protem',
-        loadComponent: () => import('../pages/R19ValidarComprovante').then((m) => m.R19ValidarComprovante),
-      },
-      {
-        path: 'comprovante/:tipo/:id',
-        title: 'Comprovante · Protem',
-        loadComponent: () => import('../pages/C1Comprovante').then((m) => m.C1Comprovante),
       },
       {
         path: 'notificacoes',

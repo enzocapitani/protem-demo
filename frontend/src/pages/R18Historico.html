@@ -103,16 +103,6 @@
             </ol>
             <div class="flex shrink-0 items-center gap-3 lg:flex-col lg:items-end lg:gap-2">
               <span class="hidden lg:block"><app-status-badge [status]="l.situacao" /></span>
-              @if (l.emprestimoId) {
-                <a
-                  [routerLink]="['/painel/comprovante', l.devolvido ? 'devolucao' : 'retirada', l.emprestimoId]"
-                  class="inline-flex items-center gap-1 text-sm font-medium text-primary-hover hover:underline"
-                  [attr.aria-label]="'Comprovante: ' + l.item + ', ' + l.pessoa"
-                >
-                  <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
-                  Comprovante
-                </a>
-              }
             </div>
           </li>
         }

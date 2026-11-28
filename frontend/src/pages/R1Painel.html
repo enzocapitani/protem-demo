@@ -23,17 +23,8 @@
             <a routerLink="/painel/manutencao" class="underline underline-offset-2">Abrir Manutenção</a>
           </p>
         }
-        @if (comprovanteSucesso(); as c) {
-          <a
-            [routerLink]="['/painel/comprovante', c.tipo, c.emprestimoId]"
-            class="mt-2 inline-flex items-center gap-1.5 font-semibold underline underline-offset-2"
-          >
-            <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
-            Ver comprovante
-          </a>
-        }
       </div>
-      <button type="button" (click)="mensagemSucesso.set(null); notaSucesso.set(null); comprovanteSucesso.set(null)" class="btn-icon size-8" aria-label="Fechar aviso">
+      <button type="button" (click)="mensagemSucesso.set(null); notaSucesso.set(null)" class="btn-icon size-8" aria-label="Fechar aviso">
         <mat-icon class="icon-sm" svgIcon="close" />
       </button>
     </div>

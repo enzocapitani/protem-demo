@@ -204,8 +204,6 @@ export type TipoEventoAuditoria =
   | 'retirada'
   | 'devolucao'
   | 'devolucao_avaria'
-  /** O responsável conferiu um comprovante pelo código de autenticação (detalhe = o código). */
-  | 'comprovante_validado'
   | 'item_enviado_tecnico'
   | 'laudo_tecnico'
   | 'item_consertado'

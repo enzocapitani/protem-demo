@@ -13,7 +13,6 @@ import * as acervo from './regras/acervo';
 import { destinosDe } from './regras/avaria';
 import { garantirCodigos } from './regras/codigos';
 import * as contas from './regras/contas';
-import * as comprovantes from './regras/comprovantes';
 import * as emprestimos from './regras/emprestimos';
 import * as manutencao from './regras/manutencao';
 import { pendenciasDeManutencao } from './regras/manutencao';
@@ -332,19 +331,6 @@ export class ProtemStore {
     );
   }
 
-  // ==========================================
-  // COMPROVANTES (validação pelo responsável)
-  // ==========================================
-
-  /** Procura o comprovante pelo código; não muda nada. */
-  consultarComprovante(texto: string) {
-    return comprovantes.consultarComprovante(this.state(), texto);
-  }
-
-  /** Registra na auditoria que o responsável logado conferiu o comprovante. */
-  registrarValidacaoComprovante(texto: string) {
-    return this.executar((s) => comprovantes.registrarValidacao(s, texto, s.usuarioLogadoId ?? ''));
-  }
 
   // ==========================================
   // ACERVO, CONFIGURAÇÕES E NOTIFICAÇÕES
