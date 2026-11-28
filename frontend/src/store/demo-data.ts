@@ -50,7 +50,7 @@ const RESPONSAVEL = 'user-enzo';
  * - A auditoria é montada a partir desses registros (veja auditoriaDoSeed), então é
  *   coerente com o histórico.
  *
- * Os 15 itens são os mesmos da migration SeedItensDemonstracao do back-end. No modo api,
+ * Os itens 01 a 15 são os mesmos da migration SeedItensDemonstracao do back-end. No modo api,
  * um navegador sem dados salvos envia este seed ao banco (veja FonteApi).
  */
 export function getInitialDemoState(): ProtemState {
@@ -169,6 +169,28 @@ export function getInitialDemoState(): ProtemState {
     'item-13': 'sub-lab-microscopia',
     'item-14': 'sub-lab-medicao',
     'item-15': 'sub-lab-medicao',
+    'item-20': 'sub-ferr-medicao',
+  };
+
+  /** Fotos livres em public/itens (créditos em public/itens/CREDITOS.md). Sem foto, aparece o ícone da categoria. */
+  const fotoDe: Record<string, string> = {
+    'item-01': 'projetor-epson',
+    'item-02': 'projetor-benq',
+    'item-03': 'notebook-dell',
+    'item-04': 'notebook-dell',
+    'item-05': 'notebook-thinkpad',
+    'item-06': 'arduino-1',
+    'item-07': 'arduino-2',
+    'item-08': 'raspberry-pi',
+    'item-10': 'maleta-ferramentas',
+    'item-11': 'parafusadeira',
+    'item-12': 'multimetro',
+    'item-16': 'notebook-acer',
+    'item-17': 'notebook-hp',
+    'item-18': 'chromebook',
+    'item-19': 'esp32',
+    'item-20': 'osciloscopio',
+    'item-21': 'vidraria',
   };
 
   // Situação de hoje dos itens que não estão no catálogo; os demais estão disponíveis
@@ -182,7 +204,7 @@ export function getInitialDemoState(): ProtemState {
     'item-11': 'manutencao', // A Carla devolveu com avaria
   };
 
-  // 15 itens com patrimônio NX-000X e QR legível NX-XXXX-00X
+  // 21 itens com patrimônio NX-00XX e QR legível NX-XXXX-00X
   const itens: Item[] = [
     ['item-01', 'cat-projetores', 'Projetor Epson PowerLite W42', 'Projetor WXGA 3600 lumens com entrada HDMI e VGA.', 'NX-0001', 'NX-PROJ-001'],
     ['item-02', 'cat-projetores', 'Projetor BenQ MW560', 'Projetor 4000 lumens de alto contraste para auditório.', 'NX-0002', 'NX-PROJ-002'],
@@ -199,6 +221,12 @@ export function getInitialDemoState(): ProtemState {
     ['item-13', 'cat-laboratorio', 'Microscópio Biológico Binocular', 'Aumento até 1000x, iluminação LED e objetivas acromáticas.', 'NX-0013', 'NX-LAB-001'],
     ['item-14', 'cat-laboratorio', 'Balança Analítica de Precisão', 'Capacidade 220g com precisão de 0,0001g (4 casas decimais).', 'NX-0014', 'NX-LAB-002'],
     ['item-15', 'cat-laboratorio', 'Medidor de pH de Bancada', 'pHmetro microprocessado com eletrodo de vidro e soluções tampão.', 'NX-0015', 'NX-LAB-003'],
+    ['item-16', 'cat-notebooks', 'Notebook Acer Aspire 5', 'Intel Core i5 12ª Gen, 8GB RAM, SSD 512GB, tela 15,6".', 'NX-0016', 'NX-NOTE-004'],
+    ['item-17', 'cat-notebooks', 'Notebook HP 250 G9', 'Intel Core i3 12ª Gen, 8GB RAM, SSD 256GB, tela 15,6".', 'NX-0017', 'NX-NOTE-005'],
+    ['item-18', 'cat-notebooks', 'Chromebook Lenovo 100e', 'Leve e com bateria para o dia todo, ideal para pesquisa em sala.', 'NX-0018', 'NX-NOTE-006'],
+    ['item-19', 'cat-eletronica', 'Kit ESP32 com Wi-Fi e Bluetooth', 'Placa ESP32 DevKit com cabos, protoboard e sensores para IoT.', 'NX-0019', 'NX-ELET-005'],
+    ['item-20', 'cat-ferramentas', 'Osciloscópio Digital 2 Canais', '100 MHz, tela colorida, pontas de prova e medição automática.', 'NX-0020', 'NX-FERR-004'],
+    ['item-21', 'cat-laboratorio', 'Kit de Vidraria de Laboratório', 'Béqueres, erlenmeyers, provetas e balões volumétricos.', 'NX-0021', 'NX-LAB-004'],
   ].map(([id, categoriaId, nome, descricao, patrimonio, codigoQr]) => ({
     id,
     categoriaId,
@@ -207,6 +235,7 @@ export function getInitialDemoState(): ProtemState {
     descricao,
     patrimonio,
     codigoQr,
+    ...(fotoDe[id] ? {foto: `itens/${fotoDe[id]}.jpg`} : {}),
     status: situacaoHoje[id] ?? 'disponivel',
   }));
 
