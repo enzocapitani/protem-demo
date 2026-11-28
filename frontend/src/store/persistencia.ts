@@ -2,12 +2,13 @@ import {ProtemState} from './estado';
 import {getInitialDemoState} from './demo-data';
 
 /** v3: códigos de devolução, tipo de avaria e encaminhamento de itens entraram no estado e no seed. */
-const CHAVE = 'protem:v4';
+// Chave própria da demonstração: não se mistura com o Protem completo aberto no mesmo endereço
+const CHAVE = 'protem-demo:v1';
 /**
  * Chaves de versões anteriores. Não são aproveitadas (falta algum campo novo e o seed mudou):
  * o navegador começa do seed novo e elas são apagadas na primeira gravação, para liberar espaço.
  */
-const CHAVES_ANTIGAS = ['protem:v3', 'protem:v2', 'protem:v1', 'nexus_app_state_v2', 'nexus_app_state_v1'];
+const CHAVES_ANTIGAS: string[] = [];
 
 const LISTAS = ['usuarios', 'categorias', 'subcategorias', 'itens', 'solicitacoes', 'emprestimos', 'ocorrencias', 'notificacoes', 'auditoria'];
 const POLITICAS = ['simples', 'intermediaria', 'rigida'];

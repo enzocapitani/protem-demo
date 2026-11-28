@@ -39,9 +39,9 @@ describe('acessibilidade: preferências', () => {
   });
 
   it('cada pessoa tem a sua chave; sem pessoa, a geral', () => {
-    expect(chaveDe('u-1')).toBe('protem:a11y:v1:u-1');
-    expect(chaveDe(null)).toBe('protem:a11y:v1');
-    expect(chaveDe(undefined)).toBe('protem:a11y:v1');
+    expect(chaveDe('u-1')).toBe('protem-demo:a11y:v1:u-1');
+    expect(chaveDe(null)).toBe('protem-demo:a11y:v1');
+    expect(chaveDe(undefined)).toBe('protem-demo:a11y:v1');
   });
 
   describe('tamanho do texto', () => {

@@ -11,21 +11,19 @@ describe('persistência no navegador', () => {
     expect(estado.itens.length).toBeGreaterThan(0);
   });
 
-  it('grava em protem:v4 e lê de volta', () => {
+  it('grava em protem-demo:v1 e lê de volta', () => {
     const s = estadoDeTeste({usuarioLogadoId: 'aluna'});
     expect(salvarEstado(s)).toBe('ok');
-    expect(localStorage.getItem('protem:v4')).not.toBeNull();
+    expect(localStorage.getItem('protem-demo:v1')).not.toBeNull();
     expect(carregarEstado()).toEqual({estado: s, doSeed: false});
   });
 
-  it('ignora as chaves antigas (sem auditoria) e as apaga ao gravar', () => {
-    localStorage.setItem('protem:v1', JSON.stringify(estadoDeTeste({usuarioLogadoId: 'resp'})));
-    localStorage.setItem('nexus_app_state_v2', JSON.stringify(estadoDeTeste({usuarioLogadoId: 'resp'})));
+  it('não lê nem apaga os dados do Protem completo aberto no mesmo endereço', () => {
+    localStorage.setItem('protem:v4', JSON.stringify(estadoDeTeste({usuarioLogadoId: 'resp'})));
     expect(carregarEstado().doSeed).toBe(true);
 
     salvarEstado(estadoDeTeste());
-    expect(localStorage.getItem('protem:v1')).toBeNull();
-    expect(localStorage.getItem('nexus_app_state_v2')).toBeNull();
+    expect(localStorage.getItem('protem:v4')).not.toBeNull();
   });
 
   it.each([
@@ -36,7 +34,7 @@ describe('persistência no navegador', () => {
     ['relógio inválido', JSON.stringify({...estadoDeTeste(), agora: 'ontem'})],
     ['política desconhecida', JSON.stringify({...estadoDeTeste(), configuracao: {politicaAtraso: 'x'}})],
   ])('dados corrompidos (%s) voltam para o seed', (_caso, texto) => {
-    localStorage.setItem('protem:v4', texto);
+    localStorage.setItem('protem-demo:v1', texto);
     expect(carregarEstado().doSeed).toBe(true);
   });
 
@@ -48,7 +46,7 @@ describe('persistência no navegador', () => {
       const recebidos: unknown[] = [];
       const parar = observarOutrasAbas((estado) => recebidos.push(estado));
       const s = estadoDeTeste({usuarioLogadoId: 'resp'});
-      avisar('protem:v4', JSON.stringify(s));
+      avisar('protem-demo:v1', JSON.stringify(s));
       parar();
       expect(recebidos).toEqual([s]);
     });
@@ -57,10 +55,10 @@ describe('persistência no navegador', () => {
       const recebidos: unknown[] = [];
       const parar = observarOutrasAbas((estado) => recebidos.push(estado));
       avisar('outra-chave', JSON.stringify(estadoDeTeste()));
-      avisar('protem:v4', null);
-      avisar('protem:v4', '{quebrado');
+      avisar('protem-demo:v1', null);
+      avisar('protem-demo:v1', '{quebrado');
       parar();
-      avisar('protem:v4', JSON.stringify(estadoDeTeste()));
+      avisar('protem-demo:v1', JSON.stringify(estadoDeTeste()));
       expect(recebidos).toEqual([]);
     });
   });

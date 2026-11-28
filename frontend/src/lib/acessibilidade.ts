@@ -47,7 +47,7 @@ export const PREFERENCIAS_PADRAO: PreferenciasAcessibilidade = {
 };
 
 /** Chave do navegador. Fica fora do estado principal: "Reiniciar dados" não apaga preferências. */
-export const CHAVE_ACESSIBILIDADE = 'protem:a11y:v1';
+export const CHAVE_ACESSIBILIDADE = 'protem-demo:a11y:v1';
 
 /** Chave das preferências de uma pessoa; sem pessoa (tela de entrada), a geral. */
 export function chaveDe(usuarioId?: string | null): string {

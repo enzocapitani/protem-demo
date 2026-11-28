@@ -12,8 +12,8 @@ import {ProtemStore} from '../store/protem.store';
 /**
  * Preferências de acessibilidade da pessoa que está usando o app.
  *
- * - Ficam no navegador, por usuário (`protem:a11y:v1:<id>`), fora do estado principal.
- *   Quem ainda não escolheu nada herda a última escolha feita neste aparelho (`protem:a11y:v1`),
+ * - Ficam no navegador, por usuário (`protem-demo:a11y:v1:<id>`), fora do estado principal.
+ *   Quem ainda não escolheu nada herda a última escolha feita neste aparelho (`protem-demo:a11y:v1`),
  *   que também vale para a tela de entrada.
  * - Cada mudança é aplicada na hora no <html> (data-tema, data-contraste, data-movimento,
  *   data-espaco e o tamanho da fonte); as cores de cada tema estão em styles.css.
@@ -70,7 +70,8 @@ export class Acessibilidade {
     const html = this.documento.documentElement;
     const atributos = atributosDe(preferencias);
     const definir = (nome: string, valor: string | null) => (valor ? html.setAttribute(nome, valor) : html.removeAttribute(nome));
-    definir('data-tema', atributos.tema);
+    // A demonstração fica sempre no tema claro
+    definir('data-tema', null);
     definir('data-contraste', atributos.contraste);
     definir('data-movimento', atributos.movimento);
     definir('data-espaco', atributos.espaco);

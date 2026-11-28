@@ -41,7 +41,7 @@
   --color-border-input: #7c879b; /* borda de campos (3,6:1) */
   --color-sidebar-hover: #1b2b55; /* hover e item ativo no menu lateral */
   --color-focus-ring: #2f6bff;
-  --color-focus-ring-navy: #2f6bff; /* foco dentro do menu e do cabeçalho em navy */
+  --color-focus-ring-navy: #2f6bff; /* foco dentro do menu e do cabeçalho */
   --color-danger: #b91c1c; /* erro e ações destrutivas, com texto branco (6,5:1) */
   --color-danger-hover: #991b1b;
   /* Fundos de botão, que não mudam com o tema: texto branco sempre por cima (os tokens acima
