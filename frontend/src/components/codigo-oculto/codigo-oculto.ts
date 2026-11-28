@@ -35,7 +35,7 @@ export const SEGUNDOS_VISIVEL = 30;
         <mat-icon class="icon-sm" [svgIcon]="copiado() ? 'check' : 'content_copy'" aria-hidden="true" />
       </button>
     </div>
-    <p class="mt-1 min-h-5 text-sm text-text-muted" role="status" aria-live="polite">
+    <p class="mt-1 text-sm text-text-muted empty:mt-0" role="status" aria-live="polite">
       @if (copiado()) {
         Código copiado
       } @else if (falhouCopia()) {

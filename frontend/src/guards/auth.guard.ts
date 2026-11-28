@@ -12,7 +12,7 @@ function aguardandoOuRecusada(usuario: Usuario): boolean {
 }
 
 /**
- * Guard para rotas de Solicitante (/catalogo, /item/:id, /solicitar/:id, /meus-emprestimos, /notificacoes, /perfil).
+ * Guard para rotas de Solicitante (/catalogo, /item/:id, /meus-emprestimos, /notificacoes, /perfil).
  * Permite apenas perfis 'aluno' ou 'professor'.
  * Se for 'responsavel', redireciona para /painel.
  * Se a conta estiver pendente ou recusada, redireciona para /aguardando.
@@ -33,30 +33,6 @@ export const solicitanteGuard: CanActivateFn = () => {
 
   if (usuario.perfil === 'responsavel') {
     return router.parseUrl('/painel');
-  }
-
-  return true;
-};
-
-/**
- * Guard específico para a rota /solicitar/:id:
- * Usuário com status 'bloqueada' ou 'suspensa' NÃO pode solicitar; deve ir para /perfil.
- */
-export const podeSolicitarGuard: CanActivateFn = () => {
-  const store = inject(ProtemStore);
-  const router = inject(Router);
-  const usuario = store.usuarioLogado();
-
-  if (!usuario) {
-    return router.parseUrl('/login');
-  }
-
-  if (aguardandoOuRecusada(usuario)) {
-    return router.parseUrl('/aguardando');
-  }
-
-  if (usuario.status === 'bloqueada' || usuario.status === 'suspensa') {
-    return router.parseUrl('/perfil');
   }
 
   return true;

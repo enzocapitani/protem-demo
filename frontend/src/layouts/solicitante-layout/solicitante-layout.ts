@@ -23,6 +23,11 @@ export class SolicitanteLayout {
   readonly usuario = computed(() => this.store.usuarioLogado());
   readonly iniciais = computed(() => iniciais(this.usuario()?.nome));
   readonly perfil = computed(() => rotuloPerfil(this.usuario()?.perfil));
+  /** Códigos em uso agora (retirar hoje ou devolver): o número aparece no botão do topo. */
+  readonly totalCodigos = computed(() => {
+    const c = this.store.meusCodigos();
+    return c.retiradas.length + c.devolucoes.length;
+  });
 
   readonly links = [
     {rotulo: 'Catálogo', rota: '/catalogo'},

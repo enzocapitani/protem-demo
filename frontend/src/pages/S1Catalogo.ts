@@ -3,7 +3,6 @@ import {RouterLink} from '@angular/router';
 import {ProtemStore} from '../store/protem.store';
 import {MatIconModule} from '@angular/material/icon';
 import {ItemThumb} from '../components/item-thumb/item-thumb';
-import {BrandLogo} from '../components/brand-logo/brand-logo';
 import {AgoraSolicitante} from '../components/agora-solicitante/agora-solicitante';
 import {iconeCategoria, plural} from '../lib/categoria-utils';
 import {formatDateShort} from '../lib/date-utils';
@@ -11,7 +10,7 @@ import {formatDateShort} from '../lib/date-utils';
 @Component({
   selector: 'app-s1-catalogo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatIconModule, ItemThumb, BrandLogo, AgoraSolicitante],
+  imports: [RouterLink, MatIconModule, ItemThumb, AgoraSolicitante],
   templateUrl: './S1Catalogo.html',
 })
 export class S1Catalogo {

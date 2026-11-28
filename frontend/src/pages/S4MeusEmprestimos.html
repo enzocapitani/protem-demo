@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page max-w-4xl">
   @if (mensagemSucesso()) {
     <div role="status" class="alert alert-ok items-center">
       <mat-icon class="icon-sm" svgIcon="check_circle" />
@@ -9,18 +9,19 @@
     </div>
   }
 
-  <header class="page-header">
-    <div>
-      <h1 class="page-title">Meus empréstimos</h1>
-      <p class="page-subtitle">O que está com você, seus pedidos e o histórico.</p>
+  <h1 class="page-title">Meus empréstimos</h1>
+
+  @if (totalAtivos() === 0 && totalPendentes() === 0 && listaHistorico().length === 0) {
+    <div class="card empty">
+      <mat-icon class="icon-xl" svgIcon="assignment" />
+      <p class="empty-title">Nenhum empréstimo ainda</p>
+      <p class="empty-text">Escolha um item no catálogo e diga quando devolve. O pedido aparece aqui.</p>
+      <a routerLink="/catalogo" class="btn btn-primary btn-sm mt-3">Ver o catálogo</a>
     </div>
-    <a routerLink="/catalogo" class="btn btn-primary self-start sm:self-auto">
-      <mat-icon class="icon-sm" svgIcon="add" />
-      Novo pedido
-    </a>
-  </header>
+  }
 
   <!-- COM VOCÊ: itens retirados e ainda não devolvidos (o mais importante: o prazo) -->
+  @if (totalAtivos() > 0) {
   <section id="com-voce" class="flex scroll-mt-24 flex-col gap-3" aria-labelledby="titulo-com-voce">
     <h2 id="titulo-com-voce" class="section-title">
       Com você <span class="font-sans text-sm font-normal text-text-muted">{{ totalAtivos() }}</span>
@@ -51,31 +52,31 @@
               } @else {
                 <p class="text-sm text-text-muted">{{ getDiasRestantes(emp.devolucaoPrevista) }}</p>
               }
-              <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-medium sm:justify-end">
-                <a routerLink="/codigos" class="text-primary-hover hover:underline">Código de devolução</a>
-                <a
-                  [routerLink]="['/comprovante', 'retirada', emp.id]"
-                  class="btn btn-secondary btn-sm"
-                  [attr.aria-label]="'Comprovante de retirada: ' + (item?.nome || 'item')"
-                >
-                  <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
-                  Comprovante
-                </a>
-              </p>
             </div>
+           </div>
+           <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
+             @if (emp.codigoDevolucao) {
+               <app-codigo-oculto [codigo]="emp.codigoDevolucao" rotulo="Código de devolução" />
+             }
+             <a
+               [routerLink]="['/comprovante', 'retirada', emp.id]"
+               class="inline-flex items-center gap-1.5 text-sm font-medium text-primary-hover hover:underline"
+               [attr.aria-label]="'Comprovante de retirada: ' + (item?.nome || 'item')"
+             >
+               <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
+               Comprovante
+             </a>
            </div>
            <app-linha-do-tempo class="mt-4 border-t border-border pt-4" [etapas]="etapasDe(emp)" />
           </li>
         }
       </ul>
-    } @else {
-      <p class="card px-5 py-4 text-text-muted">
-        Você não está com nenhum item agora. <a routerLink="/catalogo" class="font-medium text-primary-hover hover:underline">Ver o catálogo</a>
-      </p>
     }
   </section>
+  }
 
   <!-- PEDIDOS: aprovados aguardando retirada (com o código) e em análise -->
+  @if (totalPendentes() > 0) {
   <section id="pedidos" class="flex scroll-mt-24 flex-col gap-3" aria-labelledby="titulo-pedidos">
     <h2 id="titulo-pedidos" class="section-title">
       Pedidos <span class="font-sans text-sm font-normal text-text-muted">{{ totalPendentes() }}</span>
@@ -95,8 +96,7 @@
                 <span class="rounded-full bg-reservado-bg px-2.5 py-0.5 text-xs font-medium text-reservado">Retire hoje</span>
               </p>
               <p class="mt-0.5 text-sm text-text-muted">
-                Aprovado às {{ formatarHora(solic.avaliadoEm || solic.criadoEm) }}. Retire no setor de materiais até o fim do dia,
-                senão o pedido expira. Mostre o código ao responsável.
+                Aprovado às {{ formatarHora(solic.avaliadoEm || solic.criadoEm) }}. Retire até as 23h59 mostrando o código.
               </p>
             </div>
             @if (solic.codigoRetirada) {
@@ -118,7 +118,7 @@
             <div class="min-w-0 flex-1">
               <p class="font-semibold">{{ item?.nome }}</p>
               <p class="mt-0.5 text-sm text-text-muted">
-                Em análise · {{ getTempoDecorrido(solic.criadoEm) }} · devolução pretendida {{ formatarData(solic.devolucaoDesejada) }}
+                Em análise · {{ getTempoDecorrido(solic.criadoEm) }} · devolver até {{ formatarData(solic.devolucaoDesejada) }}
               </p>
             </div>
             <div class="shrink-0 sm:text-right">
@@ -128,7 +128,7 @@
                 <!-- RN10: liberado após 2 h sem análise, uma única vez -->
                 <button type="button" (click)="lembrarResponsavel(solic.id)" class="btn btn-ghost btn-sm -ml-3 sm:ml-0">Enviar lembrete</button>
               } @else {
-                <span class="text-sm text-text-muted">Você poderá lembrar o responsável em {{ getHorasRestantesParaLembrete(solic.criadoEm) }}</span>
+                <span class="text-sm text-text-muted">Lembrete liberado em {{ getHorasRestantesParaLembrete(solic.criadoEm) }}</span>
               }
             </div>
            </div>
@@ -136,15 +136,12 @@
           </li>
         }
       </ul>
-    } @else {
-      <p class="card px-5 py-4 text-text-muted">
-        Nenhum pedido em análise nem retirada marcada para hoje. Escolha um item no
-        <a routerLink="/catalogo" class="font-medium text-primary-hover hover:underline">catálogo</a> para fazer um pedido.
-      </p>
     }
   </section>
+  }
 
   <!-- HISTÓRICO: devolvidos, recusados e expirados -->
+  @if (listaHistorico().length > 0) {
   <section id="historico" class="flex scroll-mt-24 flex-col gap-3" aria-labelledby="titulo-historico">
     <h2 id="titulo-historico" class="section-title">
       Histórico <span class="font-sans text-sm font-normal text-text-muted">{{ listaHistorico().length }}</span>
@@ -163,7 +160,7 @@
             @if (hist.tipo === 'emprestimo') {
               <a
                 [routerLink]="['/comprovante', 'devolucao', hist.id]"
-                class="btn btn-secondary btn-sm shrink-0 self-start sm:self-auto"
+                class="inline-flex shrink-0 items-center gap-1.5 self-start text-sm font-medium text-primary-hover hover:underline sm:self-auto"
                 [attr.aria-label]="'Comprovante de devolução: ' + (hist.item?.nome || 'item')"
               >
                 <mat-icon class="icon-sm" svgIcon="receipt_long" aria-hidden="true" />
@@ -181,8 +178,7 @@
           {{ verTodoHistorico() ? 'Mostrar menos' : 'Ver todo o histórico (' + listaHistorico().length + ')' }}
         </button>
       }
-    } @else {
-      <p class="card px-5 py-4 text-text-muted">Empréstimos devolvidos e pedidos recusados ou expirados aparecem aqui.</p>
     }
   </section>
+  }
 </div>

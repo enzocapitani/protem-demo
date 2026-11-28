@@ -6,13 +6,12 @@
         @if (u.restricaoManual) {
           <p>
             <strong class="font-semibold">Conta bloqueada pelo responsável.</strong>
-            Motivo: {{ u.restricaoManual.motivo }}. Você pode ver o catálogo, mas só volta a pedir itens quando o
-            responsável pelo acervo reativar a conta.
+            Motivo: {{ u.restricaoManual.motivo }}. Você volta a pedir quando a conta for reativada.
           </p>
         } @else {
           <p>
             <strong class="font-semibold">Conta bloqueada por atraso.</strong>
-            Você pode ver o catálogo, mas novos pedidos ficam suspensos até a devolução do item atrasado.
+            Devolva o item atrasado para voltar a pedir.
           </p>
         }
       </div>
@@ -21,39 +20,35 @@
         <mat-icon class="icon-sm" svgIcon="pause_circle" />
         <p>
           <strong class="font-semibold">Conta suspensa até {{ formatarData(u.suspensoAte) }}.</strong>
-          Motivo: {{ u.restricaoManual ? u.restricaoManual.motivo : 'devolução com atraso' }}. Você pode ver o catálogo,
-          mas não pode pedir itens até essa data.
+          Motivo: {{ u.restricaoManual ? u.restricaoManual.motivo : 'devolução com atraso' }}.
         </p>
       </div>
     }
   }
 
-  <header class="page-hero">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
       <h1 class="page-title">Catálogo</h1>
-      <p class="page-subtitle">
-        {{ plural(store.itensCatalogo().length, 'item disponível', 'itens disponíveis') }}. Escolha um item para ver o prazo e pedir emprestado.
-      </p>
+      <p class="text-sm text-text-muted">{{ plural(store.itensCatalogo().length, 'item disponível', 'itens disponíveis') }}</p>
     </div>
-    <span class="hidden shrink-0 sm:block" aria-hidden="true"><app-brand-logo variante="icone" [tamanho]="96" /></span>
-  </header>
-
-  <!-- O que a pessoa tem para fazer (retirar, devolver, pedidos em análise), com o código à mão -->
-  <app-agora-solicitante />
-
-  <!-- Busca e categorias sempre visíveis: são o jeito de navegar pelo catálogo -->
-  <div class="flex flex-col gap-3">
-    <div class="input-group w-full sm:max-w-sm">
+    <div class="input-group w-full sm:max-w-xs">
       <mat-icon class="icon-sm" svgIcon="search" />
       <input
         type="search"
         class="input"
         [value]="termoBusca()"
         (input)="termoBusca.set($any($event.target).value)"
-        placeholder="Buscar por nome ou patrimônio"
+        placeholder="Buscar item"
         aria-label="Buscar no catálogo"
       />
     </div>
+  </header>
+
+  <!-- O que a pessoa tem para fazer (retirar, devolver, pedidos em análise), com o código à mão -->
+  <app-agora-solicitante />
+
+  <!-- Categorias sempre visíveis: são o jeito de navegar pelo catálogo -->
+  <div class="flex flex-col gap-3">
     <div class="sem-rolagem -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filtrar por categoria">
       @for (opcao of filtros(); track opcao.id) {
         <button

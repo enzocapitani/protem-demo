@@ -1,7 +1,6 @@
 import {Routes} from '@angular/router';
 import {
   cadastroPublicGuard,
-  podeSolicitarGuard,
   responsavelGuard,
   solicitanteGuard,
 } from '../guards/auth.guard';
@@ -59,12 +58,8 @@ export const routes: Routes = [
         title: 'Item · Protem',
         loadComponent: () => import('../pages/S2Item').then((m) => m.S2Item),
       },
-      {
-        path: 'solicitar/:id',
-        title: 'Pedir item · Protem',
-        canActivate: [podeSolicitarGuard],
-        loadComponent: () => import('../pages/S3Solicitar').then((m) => m.S3Solicitar),
-      },
+      // O pedido agora é feito na própria tela do item; o endereço antigo leva para lá
+      {path: 'solicitar/:id', redirectTo: 'item/:id'},
       {
         path: 'meus-emprestimos',
         title: 'Meus empréstimos · Protem',

@@ -208,8 +208,10 @@
   }
 
   /* ---------- Cabeçalho de página ---------- */
+  /* Toda tela fica numa coluna centralizada; as telas estreitas (formulários, perfil)
+     limitam a largura com max-w-* e continuam no meio, sem encostar à esquerda. */
   .page {
-    @apply flex flex-col gap-8;
+    @apply mx-auto flex w-full flex-col gap-8;
   }
   .page-header {
     @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
