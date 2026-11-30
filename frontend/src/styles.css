@@ -643,3 +643,8 @@
     transform: scaleX(0);
   }
 }
+
+/* Vídeo do leitor (R4): o html5-qrcode põe o <video> em linha, e a linha de base deixava uma fresta embaixo */
+.leitor-camera video {
+  display: block;
+}

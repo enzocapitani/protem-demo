@@ -9,6 +9,8 @@ import {QrCode} from '../components/qr-code/qr-code';
 import {formatDateShort} from '../lib/date-utils';
 import {iconeCategoria, plural} from '../lib/categoria-utils';
 import {Modal} from '../components/modal/modal';
+import {enderecoQrItem} from '../lib/qr-item';
+import {Item} from '../types/models';
 @Component({
   selector: 'app-r9-item-detalhes',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,6 +87,11 @@ export class R9ItemDetalhes {
       return {texto: `${plural(emp.diasAtraso, 'dia')} de atraso`, classeCss: 'bg-danger-soft text-danger'};
     }
     return {texto: 'No prazo', classeCss: 'bg-ok-soft text-ok'};
+  }
+
+  /** O QR da etiqueta é um endereço: pela câmera do celular, abre o Protem no item (ver pages/QrItem). */
+  enderecoQr(item: Item): string {
+    return enderecoQrItem(item.codigoQr || item.patrimonio, typeof location !== 'undefined' ? location.origin : undefined);
   }
 
   abrirModalEtiqueta() {

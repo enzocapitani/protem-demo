@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
-import {Router, RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {ProtemStore} from '../store/protem.store';
 import {MatIconModule} from '@angular/material/icon';
 import {RelogioFlutuante} from '../components/relogio-flutuante/relogio-flutuante';
@@ -15,6 +15,11 @@ import {BrandLogo} from '../components/brand-logo/brand-logo';
 export class P1Login {
   private readonly store = inject(ProtemStore);
   private readonly router = inject(Router);
+  /** Para onde voltar depois de entrar (ex.: o QR de uma etiqueta lido sem estar logado). Só caminhos do próprio app. */
+  private readonly voltar = (() => {
+    const v = inject(ActivatedRoute).snapshot.queryParamMap.get('voltar') ?? '';
+    return v.startsWith('/') && !v.startsWith('//') ? v : null;
+  })();
 
   readonly identificador = signal('');
   readonly senha = signal('');
@@ -89,10 +94,11 @@ export class P1Login {
    * - Responsável -> /painel
    * - Conta pendente -> /aguardando (RN08)
    * - Conta bloqueada ou suspensa -> /perfil (não pode solicitar)
+   * - Com ?voltar=/caminho (ex.: QR de etiqueta lido sem login): responsável e solicitante ativo voltam para lá
    */
   private redirecionarAposLogin(usuario: Usuario) {
     if (usuario.perfil === 'responsavel') {
-      this.router.navigate(['/painel']);
+      this.router.navigateByUrl(this.voltar ?? '/painel');
       return;
     }
 
@@ -107,6 +113,6 @@ export class P1Login {
     }
 
     // Solicitante ativo
-    this.router.navigate(['/catalogo']);
+    this.router.navigateByUrl(this.voltar ?? '/catalogo');
   }
 }

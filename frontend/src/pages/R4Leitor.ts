@@ -16,6 +16,7 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { StatusItem } from '../types/models';
 import { RetornoLeitor } from '../services/retorno-leitor.service';
 import { ResultadoLeitura } from '../lib/acessibilidade';
+import { acharItemPorCodigo, lerCodigoItem } from '../lib/qr-item';
 
 @Component({
   selector: 'app-r4-leitor',
@@ -183,7 +184,8 @@ export class R4Leitor {
    * - qualquer outro estado, ou código inexistente -> mostra um aviso claro
    */
   private rotearCodigo(codigo: string, daCamera = false) {
-    const trimmed = (codigo || '').trim().toUpperCase();
+    // Etiqueta nova (endereço /qr/<código>) ou antiga (o código puro): os dois viram o código
+    const trimmed = lerCodigoItem(codigo);
     if (!trimmed) {
       this.avisar('erro', 'Digite o código QR ou o patrimônio do item.');
       return;
@@ -195,13 +197,10 @@ export class R4Leitor {
       this.ultimaLeitura = { codigo: trimmed, em: agora };
     }
 
-    const item = this.store.itens().find(
-      (i) => i.codigoQr.toUpperCase() === trimmed || i.patrimonio.toUpperCase() === trimmed
-    );
-
+    const item = acharItemPorCodigo(this.store.itens(), trimmed);
 
     if (!item) {
-      this.avisar('erro', `Nenhum item com o código "${codigo.trim()}". Confira o patrimônio na etiqueta.`);
+      this.avisar('erro', `Nenhum item com o código "${trimmed}". Confira o patrimônio na etiqueta.`);
       return;
     }
 

@@ -18,11 +18,13 @@
   <!-- Retorno da leitura para leitor de tela: só o que foi lido e para onde vai (avisos já são role="alert") -->
   <p class="sr-only" role="status" aria-live="polite">{{ anuncio() }}</p>
 
+  <!-- Com a câmera ligada, a altura é a do vídeo: a câmera manda 16:9 no computador e em pé no celular,
+       e um quadro de proporção fixa deixava uma faixa vazia embaixo ou cortava a parte de baixo da imagem. -->
   <div
-    class="relative aspect-square overflow-hidden rounded-card bg-brand-navy outline-offset-4 transition-shadow sm:aspect-[4/3]"
-    [class]="piscar() === 'ok' ? 'ring-4 ring-brand-gold' : piscar() ? 'ring-4 ring-danger' : ''"
+    class="relative overflow-hidden rounded-card bg-brand-navy outline-offset-4 transition-shadow"
+    [class]="(cameraAtiva() ? '' : 'aspect-square sm:aspect-[4/3]') + (piscar() === 'ok' ? ' ring-4 ring-brand-gold' : piscar() ? ' ring-4 ring-danger' : '')"
   >
-    <div id="qr-camera-stream" class="size-full"></div>
+    <div id="qr-camera-stream" class="leitor-camera size-full"></div>
 
     <!-- Moldura de leitura; com a câmera ligada, quem desenha a área de leitura é o html5-qrcode -->
     @if (!cameraAtiva()) {

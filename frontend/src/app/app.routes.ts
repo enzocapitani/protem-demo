@@ -32,6 +32,13 @@ export const routes: Routes = [
     loadComponent: () => import('../pages/P3Aguardando').then((m) => m.P3Aguardando),
   },
 
+  // QR da etiqueta do item: decide sozinho para onde ir (ver pages/QrItem)
+  {
+    path: 'qr/:codigo',
+    title: 'Abrindo o item · Protem',
+    loadComponent: () => import('../pages/QrItem').then((m) => m.QrItem),
+  },
+
   // Rotas de Solicitante (Aluno e Professor) - Protegidas por solicitanteGuard
   {
     path: '',
