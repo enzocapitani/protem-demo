@@ -1,0 +1,5 @@
+# Envio para a Vercel (npx vercel): só o código; a Vercel instala e faz o build
+node_modules
+dist
+.angular
+.env*

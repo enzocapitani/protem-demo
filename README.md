@@ -32,7 +32,7 @@ npm run servir
 
 `npm run build` gera `frontend/dist/app/browser`, que funciona em qualquer servidor estático com fallback para `index.html` nas rotas internas. `npm run servir` serve essa pasta em <http://localhost:4300> só com o Node, para testar.
 
-- **Vercel:** [frontend/vercel.json](frontend/vercel.json) já tem o build, a pasta de saída e o fallback. Na Vercel, use `frontend` como *Root Directory*.
+- **Vercel (sem GitHub):** [frontend/vercel.json](frontend/vercel.json) já tem o build, a pasta de saída e o fallback. Dentro de `frontend`: `npx vercel login` uma vez e depois `npx vercel deploy --prod`. O [.vercelignore](frontend/.vercelignore) deixa de fora `node_modules`, `dist` e `.angular`; a Vercel instala e faz o build.
 - **Netlify e similares:** o arquivo `public/_redirects` vai junto no build.
 - O app precisa ficar na raiz do domínio (`<base href="/">`).
 
