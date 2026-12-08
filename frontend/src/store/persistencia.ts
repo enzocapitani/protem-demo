@@ -1,8 +1,12 @@
 import {ProtemState} from './estado';
 import {getInitialDemoState} from './demo-data';
+import {SENHA_DEMO} from './regras/contas';
 
-/** v3: códigos de devolução, tipo de avaria e encaminhamento de itens entraram no estado e no seed. */
-// Chave própria da demonstração: não se mistura com o Protem completo aberto no mesmo endereço
+/**
+ * Chave própria da demonstração: não se mistura com o Protem completo aberto no mesmo endereço.
+ * Mude o sufixo (v2, v3...) quando o formato do estado ou o seed mudarem de um jeito que os
+ * dados antigos não sirvam mais, e ponha a chave antiga em CHAVES_ANTIGAS.
+ */
 const CHAVE = 'protem-demo:v1';
 /**
  * Chaves de versões anteriores. Não são aproveitadas (falta algum campo novo e o seed mudou):
@@ -75,10 +79,10 @@ function validar(texto: string): ProtemState | null {
     if (!POLITICAS.includes(configuracao?.politicaAtraso ?? '')) return null;
 
     const estado = salvo as unknown as ProtemState;
-    // Garante que todos os usuários tenham a senha padrão '123456'
+    // Conta salva sem senha (ou com a antiga "123", que o login não aceita mais) fica com a senha padrão
     estado.usuarios = estado.usuarios.map((u) => ({
       ...u,
-      senha: !u.senha || u.senha === '123' ? '123456' : u.senha,
+      senha: !u.senha || u.senha === '123' ? SENHA_DEMO : u.senha,
     }));
     return estado;
   } catch {

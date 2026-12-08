@@ -130,7 +130,7 @@ export function registrarDevolucao(
   if (!emp) return {estado: s, resultado: {sucesso: false, mensagem: 'Empréstimo não encontrado.'}};
   if (emp.devolvidoEm) return {estado: s, resultado: {sucesso: false, mensagem: 'Item já consta como devolvido.'}};
 
-  // Empréstimo com código: só devolve com o código certo (não há devolução sem código)
+  // Empréstimo com código: só devolve com o código no formato certo (não há devolução sem código)
   if (emp.codigoDevolucao) {
     if (!normalizarCodigo(opcoes.codigo ?? '')) {
       return {estado: s, resultado: {sucesso: false, mensagem: 'Informe o código de devolução que a pessoa mostrar.'}};
@@ -268,7 +268,9 @@ function aplicarPoliticaAtraso(
   if (politica === 'intermediaria') {
     // Desbloqueia após a devolução, desde que não tenha outros atrasos
     if (temOutroAtraso) {
-      return {usuarios: s.usuarios, aviso: 'A conta continua bloqueada porque há outro item em atraso.'};
+      const aviso =
+        usuario.status === 'bloqueada' ? 'A conta continua bloqueada porque há outro item em atraso.' : undefined;
+      return {usuarios: s.usuarios, aviso};
     }
     const desbloqueia = usuario.status !== 'ativa';
     return {

@@ -59,9 +59,10 @@ export class R9ItemDetalhes {
   readonly rotuloCategoria = rotuloCategoriaAvaria;
 
   /** Só dá para remover item que não está pedido, reservado nem com alguém. */
+  /** Mesma regra do store: disponível, ou em manutenção sem avaria em aberto. */
   readonly podeRemover = computed(() => {
-    const status = this.item()?.status;
-    return status === 'disponivel' || status === 'manutencao';
+    const it = this.item();
+    return !!it && this.store.motivoParaNaoRemoverItem(it.id) === null;
   });
 
   getUsuario(id?: string) {
@@ -105,8 +106,10 @@ export class R9ItemDetalhes {
   removerItem() {
     const it = this.item();
     if (!it || !this.podeRemover()) return;
-    this.store.removerItem(it.id);
-    this.router.navigate(['/painel/inventario']);
+    // A regra confere de novo (outra aba pode ter mudado o item); se recusar, a confirmação fecha
+    const resultado = this.store.removerItem(it.id);
+    this.confirmandoRemocao.set(false);
+    if (resultado.sucesso) this.router.navigate(['/painel/inventario']);
   }
 
   getIconeCategoria(categoriaId?: string): string {

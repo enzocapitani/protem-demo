@@ -8,8 +8,8 @@ import {ProtemState} from '../estado';
  *
  * - Retirada: vale só enquanto o pedido está "aprovado": depois da retirada (concluída) ou da
  *   expiração no fim do dia (RN04), deixa de valer. Por isso é de uso único.
- * - Devolução: nasce na retirada e vale até o item ser devolvido. Se a pessoa não tiver o
- *   código, o responsável devolve sem ele, com motivo (fica na auditoria).
+ * - Devolução: nasce na retirada e vale até o item ser devolvido. Não há devolução sem o
+ *   código: a pessoa abre Meus códigos e mostra ao responsável.
  * - Sem caracteres que se confundem ao ler em voz alta ou na tela (0/O, 1/I/L).
  */
 export const ALFABETO_CODIGO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

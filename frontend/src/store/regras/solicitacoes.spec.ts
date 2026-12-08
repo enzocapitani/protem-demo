@@ -24,7 +24,7 @@ describe('regras de solicitação', () => {
     });
 
     it.each([
-      ['pendente', 'pendente de aprovação'],
+      ['pendente', 'aguardando aprovação'],
       ['bloqueada', 'bloqueada'],
       ['suspensa', 'suspensa'],
       ['recusada', 'não foi aceito'],
@@ -39,6 +39,17 @@ describe('regras de solicitação', () => {
     it('RN08: conta com cadastro recusado também não passa na verificação de permissão', () => {
       const s = estadoDeTeste({usuarios: [usuario('resp', {perfil: 'responsavel'}), usuario('aluna', {status: 'recusada'})]});
       expect(verificarPermissaoSolicitacao(s, 'cat-a', 'aluna').pode).toBe(false);
+    });
+
+    it('RN02: recusa data de devolução no passado ou inválida', () => {
+      const s = estadoDeTeste();
+      for (const data of ['2026-10-14', 'amanhã']) {
+        const {estado, resultado} = solicitarEmprestimo(s, 'a1', 'aluna', data);
+        expect(resultado.sucesso).toBe(false);
+        expect(resultado.mensagem).toContain('de hoje em diante');
+        expect(estado).toBe(s);
+      }
+      expect(solicitarEmprestimo(s, 'a1', 'aluna', '2026-10-15').resultado.sucesso).toBe(true);
     });
 
     it('recusa item que não está disponível', () => {

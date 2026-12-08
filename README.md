@@ -10,7 +10,7 @@ Alunos e professores pedem itens (equipamentos e materiais) pelo catálogo, e o 
 
 ## Como rodar
 
-Basta ter o [Node.js](https://nodejs.org/) LTS (testado com 24).
+Basta ter o [Node.js](https://nodejs.org/) LTS (testado com 24 e 26).
 
 ```bash
 cd frontend
@@ -87,7 +87,7 @@ Todos os dados pessoais são inventados: e-mails em `example.com` (domínio rese
 
 ### Contas, histórico, relatórios e auditoria (responsável)
 
-- **Suspender, bloquear e reativar:** em *Usuários* › pessoa. Cada ação pede confirmação e motivo. A suspensão tem número de dias e termina sozinha; o bloqueio fica até alguém reativar. Bloqueios e suspensões feitos à mão não são desfeitos por devoluções. A pessoa vê o motivo no catálogo, no perfil e ao tentar pedir.
+- **Suspender, bloquear e reativar:** em *Usuários* › pessoa. Cada ação pede confirmação e motivo. A suspensão tem número de dias e termina sozinha; o bloqueio fica até alguém reativar. Nas políticas intermediária e rígida, quem está com item atrasado só é reativado depois de devolver. Bloqueios e suspensões feitos à mão não são desfeitos por devoluções. A pessoa vê o motivo no catálogo, no perfil e ao tentar pedir.
 - **Usuários:** filtros de situação sempre visíveis (ativas, bloqueadas, suspensas, pendentes).
 - **Histórico:** o caminho de cada pedido (pedido, aprovação ou recusa com motivo, retirada, devolução), com filtros por período, pessoa, item e situação.
 - **Relatórios:** aba *Visão geral* (mais emprestados, atrasos, avarias) e aba *Auditoria*: data e hora, quem fez, quem foi afetado, item e motivo de cada ação, com filtros por período, pessoa e tipo de evento. Ações automáticas aparecem como feitas pelo "Sistema".

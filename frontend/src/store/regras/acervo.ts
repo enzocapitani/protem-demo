@@ -1,7 +1,9 @@
 import { Categoria, DestinoEncaminhamento, Item, PoliticaAtraso, StatusItem, Subcategoria, TipoDestino } from '../../types/models';
-import { ProtemState, ResultadoAcao, Transicao, novoEvento } from '../estado';
+import { parseDate } from '../../lib/date-utils';
+import { ProtemState, ResultadoAcao, Transicao, novaNotificacao, novoEvento } from '../estado';
 import { destinosDe } from './avaria';
 import { etapaDaOcorrencia } from './manutencao';
+import { executarRotinaAutomatica } from './rotina';
 
 function upsert<T extends {id: string}>(lista: T[], registro: T): T[] {
   return lista.some((r) => r.id === registro.id)
@@ -75,8 +77,30 @@ export function removerCategoria(s: ProtemState, categoriaId: string): Transicao
   }
 }
 
-export function removerItem(s: ProtemState, itemId: string): ProtemState {
-  return {...s, itens: s.itens.filter((i) => i.id !== itemId)};
+/**
+ * Por que o item não pode sair do acervo, ou null se pode. Só sai item disponível ou em manutenção
+ * sem ocorrência aberta: item com avaria passa pelo técnico e é consertado ou encaminhado, senão a
+ * ocorrência ficaria aberta sem item (e a Manutenção contaria uma pendência que ninguém resolve).
+ */
+export function motivoParaNaoRemoverItem(s: ProtemState, itemId: string): string | null {
+  const item = s.itens.find((i) => i.id === itemId);
+  if (!item) return 'Item não encontrado.';
+  if (item.status !== 'disponivel' && item.status !== 'manutencao') {
+    return 'Só item disponível pode ser removido. Espere o pedido ou o empréstimo terminar.';
+  }
+  if (s.ocorrencias.some((o) => o.itemId === itemId && o.status === 'aberta')) {
+    return 'O item tem uma avaria em aberto. Termine a manutenção (consertado ou encaminhado) em vez de remover.';
+  }
+  return null;
+}
+
+export function removerItem(s: ProtemState, itemId: string): Transicao<ResultadoAcao> {
+  const motivo = motivoParaNaoRemoverItem(s, itemId);
+  if (motivo) return {estado: s, resultado: {sucesso: false, mensagem: motivo}};
+  return {
+    estado: {...s, itens: s.itens.filter((i) => i.id !== itemId)},
+    resultado: {sucesso: true, mensagem: 'Item removido do acervo.'},
+  };
 }
 
 export function salvarCategoria(s: ProtemState, cat: Categoria): ProtemState {
@@ -97,7 +121,7 @@ export function resolverOcorrencia(
     autorId: responsavelId,
     itemId: ocorr.itemId,
     motivo: ocorr.laudo?.parecer,
-    detalhe: 'Voltou ao catálogo como disponível',
+    detalhe: itemRetornarDisponivel ? 'Voltou ao catálogo como disponível' : 'Ocorrência encerrada; o item não voltou ao catálogo',
   });
   return {
     ...s,
@@ -244,8 +268,38 @@ export function removerDestino(s: ProtemState, destinoId: string): Transicao<Res
   };
 }
 
-export function alterarPoliticaAtraso(s: ProtemState, politicaAtraso: PoliticaAtraso): ProtemState {
-  return {...s, configuracao: {...s.configuracao, politicaAtraso}};
+/**
+ * Troca a política de atraso e já aplica a nova regra às contas:
+ * - simples: as contas bloqueadas automaticamente por atraso voltam a ativa (bloqueio manual e
+ *   suspensões já aplicadas continuam);
+ * - intermediária e rígida: quem está com item atrasado é bloqueado agora, pela rotina automática.
+ */
+export function alterarPoliticaAtraso(s: ProtemState, politicaAtraso: PoliticaAtraso, responsavelId?: string): ProtemState {
+  if (s.configuracao.politicaAtraso === politicaAtraso) return s;
+
+  let usuarios = s.usuarios;
+  let notificacoes = s.notificacoes;
+  let auditoria = s.auditoria;
+  if (politicaAtraso === 'simples') {
+    const desbloqueados = s.usuarios.filter((u) => u.status === 'bloqueada' && !u.restricaoManual);
+    const ids = new Set(desbloqueados.map((u) => u.id));
+    usuarios = s.usuarios.map((u) => (ids.has(u.id) ? {...u, status: 'ativa' as const} : u));
+    notificacoes = [
+      ...desbloqueados.map((u) =>
+        novaNotificacao(u.id, 'aprovacao', 'A política de atraso mudou e sua conta foi desbloqueada. Você já pode pedir itens.', s.agora, '/catalogo'),
+      ),
+      ...s.notificacoes,
+    ];
+    auditoria = [
+      ...desbloqueados.map((u) =>
+        novoEvento('conta_reativada', s.agora, u.id, {autorId: responsavelId, motivo: 'Política de atraso trocada para simples'}),
+      ),
+      ...s.auditoria,
+    ];
+  }
+
+  const trocada = {...s, usuarios, notificacoes, auditoria, configuracao: {...s.configuracao, politicaAtraso}};
+  return executarRotinaAutomatica(trocada, parseDate(s.agora));
 }
 
 export function marcarNotificacaoComoLida(s: ProtemState, notificacaoId: string): ProtemState {

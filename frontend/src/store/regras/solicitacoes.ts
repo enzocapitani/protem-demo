@@ -100,8 +100,7 @@ export function solicitarEmprestimo(
   const usuario = s.usuarios.find((u) => u.id === solicitanteId);
   if (!usuario) return falha('Usuário não encontrado.');
 
-  if (usuario.status === 'pendente') return falha('Sua conta ainda está pendente de aprovação.');
-  // Bloqueada, suspensa ou com cadastro recusado
+  // Pendente, bloqueada, suspensa ou com cadastro recusado
   const bloqueio = bloqueioDaConta(usuario);
   if (bloqueio) return falha(bloqueio);
 
@@ -114,10 +113,18 @@ export function solicitarEmprestimo(
   const categoria = s.categorias.find((c) => c.id === item.categoriaId);
   if (!categoria) return falha('Categoria não encontrada.');
 
+  // A devolução é de hoje em diante (data inválida também cai aqui)
+  const agora = parseDate(s.agora);
+  const inicioDeHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const devolucao = parseDate(devolucaoDesejada).getTime();
+  if (isNaN(devolucao) || devolucao < inicioDeHoje.getTime()) {
+    return falha('Escolha uma data de devolução de hoje em diante.');
+  }
+
   // RN02: Validar prazo máximo da categoria (até o fim do último dia permitido)
-  const maxDate = addDays(parseDate(s.agora), categoria.prazoMaxDias);
+  const maxDate = addDays(agora, categoria.prazoMaxDias);
   const maxDateEndOfDay = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), 23, 59, 59);
-  if (parseDate(devolucaoDesejada).getTime() > maxDateEndOfDay.getTime()) {
+  if (devolucao > maxDateEndOfDay.getTime()) {
     return falha(
       `A data de devolução excede o prazo máximo permitido para a categoria ${categoria.nome} (${categoria.prazoMaxDias} dia(s)).`,
     );

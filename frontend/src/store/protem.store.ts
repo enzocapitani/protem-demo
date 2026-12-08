@@ -341,7 +341,12 @@ export class ProtemStore {
   }
 
   removerItem(itemId: string) {
-    this.atualizar((s) => acervo.removerItem(s, itemId));
+    return this.executar((s) => acervo.removerItem(s, itemId));
+  }
+
+  /** Por que o item não pode ser removido agora, ou null se pode. */
+  motivoParaNaoRemoverItem(itemId: string): string | null {
+    return acervo.motivoParaNaoRemoverItem(this.state(), itemId);
   }
 
   salvarCategoria(cat: Categoria) {
@@ -391,7 +396,7 @@ export class ProtemStore {
   }
 
   alterarPoliticaAtraso(novaPolitica: PoliticaAtraso) {
-    this.atualizar((s) => acervo.alterarPoliticaAtraso(s, novaPolitica));
+    this.atualizar((s) => acervo.alterarPoliticaAtraso(s, novaPolitica, s.usuarioLogadoId ?? undefined));
   }
 
   marcarNotificacaoComoLida(notificacaoId: string) {

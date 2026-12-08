@@ -1,4 +1,4 @@
-import {addDays, formatDateShort, parseDate} from '../../lib/date-utils';
+import {addDays, calculateDiasAtraso, formatDateShort, parseDate} from '../../lib/date-utils';
 import {StatusUsuario, Usuario} from '../../types/models';
 import {ProtemState, ResultadoAcao, Transicao, novaNotificacao, novoEvento, responsaveis} from '../estado';
 
@@ -24,6 +24,9 @@ export interface ResultadoCadastro {
   usuario?: Usuario;
 }
 
+/** Senha que entra em qualquer conta da demonstração (o README e o acesso rápido usam esta). */
+export const SENHA_DEMO = '123456';
+
 export function login(s: ProtemState, identificador: string, senha?: string): Transicao<ResultadoLogin> {
   const cleanId = identificador.trim().toLowerCase();
   const user = s.usuarios.find(
@@ -34,14 +37,10 @@ export function login(s: ProtemState, identificador: string, senha?: string): Tr
   }
 
   const senhaDigitada = (senha ?? '').trim();
-  const senhaCadastrada = (user.senha ?? '123456').trim();
+  const senhaCadastrada = (user.senha ?? SENHA_DEMO).trim();
 
-  // Aceita a senha cadastrada pelo usuário e as senhas padrão de teste (123456 ou 123)
-  const senhaValida =
-    !senhaDigitada ||
-    senhaDigitada === senhaCadastrada ||
-    senhaDigitada === '123456' ||
-    senhaDigitada === '123';
+  // Aceita a senha cadastrada pelo usuário e a senha padrão da demonstração (123456)
+  const senhaValida = !!senhaDigitada && (senhaDigitada === senhaCadastrada || senhaDigitada === SENHA_DEMO);
 
   if (!senhaValida) {
     return {
@@ -93,7 +92,7 @@ export function cadastrarUsuario(s: ProtemState, dados: DadosCadastro): Transica
     nome: dados.nome.trim(),
     email: dados.email.trim(),
     matricula: dados.matricula.trim(),
-    senha: dados.senha || '123456',
+    senha: dados.senha || SENHA_DEMO,
     perfil: dados.perfil,
     status: 'pendente',
     criadoEm: s.agora,
@@ -130,8 +129,13 @@ function alterarStatus(s: ProtemState, usuarioId: string, mudanca: Partial<Usuar
   return s.usuarios.map((u) => (u.id === usuarioId ? {...u, ...mudanca} : u));
 }
 
+/** Só conta pendente é aprovada ou recusada; bloqueio e suspensão se desfazem por reativarUsuario. */
+function estaPendente(s: ProtemState, usuarioId: string): boolean {
+  return s.usuarios.some((u) => u.id === usuarioId && u.status === 'pendente');
+}
+
 export function aprovarUsuario(s: ProtemState, usuarioId: string, responsavelId?: string): ProtemState {
-  if (!s.usuarios.some((u) => u.id === usuarioId)) return s;
+  if (!estaPendente(s, usuarioId)) return s;
 
   const notif = novaNotificacao(
     usuarioId,
@@ -148,9 +152,10 @@ export function aprovarUsuario(s: ProtemState, usuarioId: string, responsavelId?
   };
 }
 
-export function recusarUsuario(s: ProtemState, usuarioId: string, motivo?: string, responsavelId?: string): ProtemState {
-  if (!s.usuarios.some((u) => u.id === usuarioId)) return s;
+export function recusarUsuario(s: ProtemState, usuarioId: string, motivoInformado?: string, responsavelId?: string): ProtemState {
+  if (!estaPendente(s, usuarioId)) return s;
 
+  const motivo = motivoInformado?.trim() || undefined;
   const notif = novaNotificacao(
     usuarioId,
     'recusa',
@@ -163,7 +168,7 @@ export function recusarUsuario(s: ProtemState, usuarioId: string, motivo?: strin
     usuarios: alterarStatus(s, usuarioId, {status: 'recusada' as StatusUsuario}),
     notificacoes: [notif, ...s.notificacoes],
     auditoria: [
-      novoEvento('conta_recusada', s.agora, usuarioId, {autorId: responsavelId, motivo: motivo?.trim()}),
+      novoEvento('conta_recusada', s.agora, usuarioId, {autorId: responsavelId, motivo}),
       ...s.auditoria,
     ],
   };
@@ -260,7 +265,19 @@ export function suspenderUsuario(
   };
 }
 
-/** Reativa uma conta bloqueada ou suspensa, tenha sido à mão ou pela política de atraso. */
+/** A pessoa está com algum item cuja devolução já passou do prazo? */
+export function temItemEmAtraso(s: ProtemState, usuarioId: string): boolean {
+  const agora = parseDate(s.agora);
+  return s.emprestimos.some(
+    (e) => e.usuarioId === usuarioId && !e.devolvidoEm && calculateDiasAtraso(e.devolucaoPrevista, agora) > 0,
+  );
+}
+
+/**
+ * Reativa uma conta bloqueada ou suspensa, tenha sido à mão ou pela política de atraso.
+ * Com item em atraso nas políticas intermediária e rígida, não reativa: a rotina bloquearia
+ * a conta de novo no próximo avanço do relógio. Ela volta sozinha quando o item for devolvido.
+ */
 export function reativarUsuario(
   s: ProtemState,
   usuarioId: string,
@@ -271,6 +288,15 @@ export function reativarUsuario(
   const motivoLimpo = motivo.trim();
   const erro = validarAcaoNaConta(usuario, 'reativar', motivoLimpo);
   if (erro) return {estado: s, resultado: {sucesso: false, mensagem: erro}};
+  if (s.configuracao.politicaAtraso !== 'simples' && temItemEmAtraso(s, usuarioId)) {
+    return {
+      estado: s,
+      resultado: {
+        sucesso: false,
+        mensagem: `${usuario!.nome} está com item em atraso e a política de atraso bloqueia a conta até a devolução. Registre a devolução primeiro.`,
+      },
+    };
+  }
 
   return {
     estado: {
