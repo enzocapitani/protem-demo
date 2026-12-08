@@ -2,11 +2,12 @@ import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@ang
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {ProtemStore} from '../store/protem.store';
 import {MatIconModule} from '@angular/material/icon';
-import {Solicitacao} from '../types/models';
+import {Emprestimo, Solicitacao} from '../types/models';
 import {differenceInHours, formatDateShort, parseDate} from '../lib/date-utils';
 import {plural} from '../lib/categoria-utils';
 import {atrasados, devolucoesDeHoje, emprestadosNoPrazo} from '../lib/resumo-painel';
 import {Modal} from '../components/modal/modal';
+import {filtroDeBusca} from '../lib/busca-pedidos';
 
 export type AbaPedidos = 'emprestimos' | 'devolucoes';
 
@@ -31,10 +32,29 @@ export class R2Pedidos {
     this.router.navigate([], {queryParams: {aba: aba === 'emprestimos' ? null : aba}, replaceUrl: true});
   }
 
+  /** Busca por item (nome ou patrimônio) ou pessoa, nas duas abas. */
+  readonly termoBusca = signal('');
+  private readonly filtro = computed(() => filtroDeBusca(this.termoBusca(), this.store.itens(), this.store.usuarios()));
+  readonly buscando = computed(() => this.filtro() !== null);
+
+  private filtrarPedidos(lista: Solicitacao[]): Solicitacao[] {
+    const combina = this.filtro();
+    return combina ? lista.filter((s) => combina(s.itemId, s.solicitanteId)) : lista;
+  }
+
+  private filtrarEmprestimos(lista: Emprestimo[]): Emprestimo[] {
+    const combina = this.filtro();
+    return combina ? lista.filter((e) => combina(e.itemId, e.usuarioId)) : lista;
+  }
+
   // Devoluções: tudo que está com alguém agora, do mais urgente para o menos
-  readonly devolucoesAtrasadas = computed(() => atrasados(this.store.emprestimos()));
-  readonly devolucoesDeHoje = computed(() => devolucoesDeHoje(this.store.emprestimos(), this.store.agora()));
-  readonly devolucoesNoPrazo = computed(() => emprestadosNoPrazo(this.store.emprestimos(), this.store.agora()));
+  readonly devolucoesAtrasadas = computed(() => this.filtrarEmprestimos(atrasados(this.store.emprestimos())));
+  readonly devolucoesDeHoje = computed(() =>
+    this.filtrarEmprestimos(devolucoesDeHoje(this.store.emprestimos(), this.store.agora())),
+  );
+  readonly devolucoesNoPrazo = computed(() =>
+    this.filtrarEmprestimos(emprestadosNoPrazo(this.store.emprestimos(), this.store.agora())),
+  );
   readonly totalDevolucoes = computed(
     () => this.devolucoesAtrasadas().length + this.devolucoesDeHoje().length + this.devolucoesNoPrazo().length,
   );
@@ -44,11 +64,11 @@ export class R2Pedidos {
   readonly erroRecusa = signal<string | null>(null);
 
   readonly solicitacoesPendentes = computed(() => {
-    return this.store.solicitacoes().filter((s) => s.status === 'pendente');
+    return this.filtrarPedidos(this.store.solicitacoes().filter((s) => s.status === 'pendente'));
   });
 
   readonly pedidosAprovadosHoje = computed(() => {
-    return this.store.solicitacoes().filter((s) => s.status === 'aprovada');
+    return this.filtrarPedidos(this.store.solicitacoes().filter((s) => s.status === 'aprovada'));
   });
 
   /** "devolve hoje", "devolve amanhã" ou a data, pelo relógio do sistema. */
