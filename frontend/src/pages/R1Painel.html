@@ -1,14 +1,13 @@
 <div class="page">
-  <header class="page-hero">
+  <header class="page-header">
     <div>
       <h1 class="page-title">Olá, {{ primeiroNome() }}</h1>
       <p class="page-subtitle first-letter:uppercase">{{ dataHoje() }}</p>
-      <a routerLink="/painel/leitor" class="btn btn-secondary mt-5">
-        <mat-icon class="icon-sm" svgIcon="qr_code_scanner" />
-        Ler QR code
-      </a>
     </div>
-    <span class="hidden shrink-0 sm:block" aria-hidden="true"><app-brand-logo variante="simbolo" [tamanho]="96" /></span>
+    <a routerLink="/painel/leitor" class="btn btn-secondary self-start sm:self-auto">
+      <mat-icon class="icon-sm" svgIcon="qr_code_scanner" />
+      Ler QR code
+    </a>
   </header>
 
   @if (mensagemSucesso()) {

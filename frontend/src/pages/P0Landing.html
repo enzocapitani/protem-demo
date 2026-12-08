@@ -1,19 +1,15 @@
 <div class="flex min-h-screen flex-col bg-bg">
   <header class="border-b border-border bg-surface">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-      <app-brand-logo variante="wordmark" [tamanho]="30" />
-      <div class="flex shrink-0 items-center gap-2">
-        <button type="button" (click)="irParaComoFunciona()" class="btn btn-ghost hidden sm:inline-flex">Como funciona</button>
-        <a routerLink="/login" class="btn btn-secondary">Acessar plataforma</a>
-      </div>
+      <app-brand-logo variante="horizontal" [tamanho]="44" />
+      <a routerLink="/login" class="btn btn-secondary">Acessar plataforma</a>
     </div>
   </header>
 
   <main class="flex-1">
     <!-- Apresentação -->
-    <section class="mx-auto flex max-w-5xl flex-col items-start gap-6 px-4 py-16 sm:px-6 sm:py-24">
-      <app-brand-logo variante="simbolo" [tamanho]="72" />
-      <h1 class="max-w-2xl font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+    <section class="mx-auto flex max-w-5xl flex-col items-start gap-6 px-4 py-16 sm:px-6 sm:py-20">
+      <h1 class="max-w-2xl font-display text-4xl font-semibold leading-tight tracking-tight">
         Empréstimo de itens da escola, do pedido à devolução.
       </h1>
       <p class="max-w-xl text-lg text-text-muted">
@@ -22,48 +18,29 @@
       <a routerLink="/login" class="btn btn-primary btn-lg">Acessar plataforma</a>
     </section>
 
-    <!-- Como funciona: cada passo aparece conforme a pessoa rola a página -->
-    <section id="como-funciona" class="border-t border-border" aria-labelledby="titulo-como">
-      <div class="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-16 sm:px-6 sm:py-20">
-        <div>
-          <h2 #titulo id="titulo-como" tabindex="-1" class="font-display text-3xl font-semibold tracking-tight outline-none">Como funciona</h2>
-          <p class="mt-2 max-w-xl text-text-muted">Quatro passos, do pedido à devolução. Tudo registrado, sem papel.</p>
-        </div>
+    <!-- Como funciona -->
+    <section class="border-t border-border" aria-labelledby="titulo-como">
+      <div class="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-16 sm:px-6">
+        <h2 id="titulo-como" class="font-display text-2xl font-semibold tracking-tight">Como funciona</h2>
 
-        <ol #lista class="fluxo grid gap-0 sm:grid-cols-4 sm:gap-6" [attr.data-animar]="animar()">
-          @for (passo of fluxo; track passo.titulo; let i = $index; let ultimo = $last) {
-            <li
-              class="fluxo-item relative flex gap-4 pb-8 last:pb-0 sm:flex-col sm:gap-5 sm:pb-0"
-              [attr.data-indice]="i"
-              [attr.data-visivel]="visiveis().has(i)"
-              [attr.data-proximo]="visiveis().has(i + 1)"
-              [style.transition-delay.ms]="animar() ? i * 90 : 0"
-            >
-              @if (!ultimo) {
-                <span class="fluxo-liga" aria-hidden="true"></span>
-              }
-              <span class="relative z-10 flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-navy text-white" aria-hidden="true">
-                <mat-icon [svgIcon]="passo.icone" />
+        <ol class="grid gap-6 sm:grid-cols-4">
+          @for (passo of fluxo; track passo.titulo; let i = $index) {
+            <li class="flex gap-4 sm:flex-col sm:gap-3">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-primary" aria-hidden="true">
+                <mat-icon class="icon-sm" [svgIcon]="passo.icone" />
               </span>
               <div class="min-w-0">
-                <h3 class="font-display text-xl font-semibold text-text-heading">
-                  <span class="sr-only">Passo {{ i + 1 }}: </span>{{ passo.titulo }}
-                </h3>
-                <p class="mt-1 text-text-muted">{{ passo.texto }}</p>
+                <h3 class="font-semibold text-text-heading">{{ i + 1 }}. {{ passo.titulo }}</h3>
+                <p class="mt-1 text-sm text-text-muted">{{ passo.texto }}</p>
               </div>
             </li>
           }
         </ol>
       </div>
     </section>
-
-    <!-- Planos: o preço acompanha o tamanho do acervo -->
-    <app-calculadora-preco />
   </main>
 
   <footer class="border-t border-border bg-surface">
-    <p class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-text-muted sm:px-6">
-      <span>Protem · Plataforma Web de Empréstimos · {{ ano }}</span>
-    </p>
+    <p class="mx-auto max-w-5xl px-4 py-6 text-sm text-text-muted sm:px-6">Protem · Plataforma Web de Empréstimos · {{ ano }}</p>
   </footer>
 </div>

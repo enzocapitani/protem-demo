@@ -20,7 +20,7 @@ import {acharItemPorCodigo, destinoQrResponsavel} from '../lib/qr-item';
   template: `
     <div class="flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-center">
       @if (naoEncontrado()) {
-        <app-brand-logo variante="wordmark" [tamanho]="28" />
+        <app-brand-logo [tamanho]="30" />
         <h1 class="page-title">Etiqueta não encontrada</h1>
         <p class="page-subtitle max-w-sm">Nenhum item com o código "{{ codigo() }}". Confira o patrimônio na etiqueta.</p>
         <a routerLink="/" class="btn btn-primary">Ir para o Protem</a>

@@ -12,7 +12,7 @@
   >
     <div class="flex h-16 shrink-0 items-center justify-between px-5">
       <a routerLink="/painel" (click)="fecharDrawer()" aria-label="Protem, ir para o painel">
-        <app-brand-logo variante="wordmark" [tamanho]="26" />
+        <app-brand-logo [tamanho]="30" />
       </a>
       <button type="button" class="btn-icon lg:hidden" (click)="fecharDrawer()" aria-label="Fechar menu">
         <mat-icon svgIcon="close" />
@@ -21,7 +21,7 @@
 
     <nav class="flex-1 overflow-y-auto px-3 pb-4">
       @for (grupo of menu; track grupo.titulo) {
-        <p class="px-3 pb-1.5 pt-5 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-text-muted">
+        <p class="px-3 pb-1.5 pt-5 text-xs font-medium text-text-muted">
           {{ grupo.titulo }}
         </p>
         <ul class="flex flex-col gap-0.5">
@@ -68,9 +68,8 @@
         <button type="button" class="btn-icon -ml-2 lg:hidden" (click)="toggleDrawer()" aria-label="Abrir menu">
           <mat-icon svgIcon="menu" />
         </button>
-        <a routerLink="/painel/configuracoes" class="hidden items-center gap-1.5 rounded-md border border-border px-1.5 py-0.5 font-mono text-xs text-text-muted transition-colors hover:border-border-input hover:text-text-heading sm:inline-flex" title="Política de atraso em vigor">
-          <span class="size-1.5 rounded-full bg-primary"></span>
-          política {{ store.configuracao().politicaAtraso }}
+        <a routerLink="/painel/configuracoes" class="hidden text-sm text-text-muted transition-colors hover:text-text-heading sm:inline" title="Política de atraso em vigor">
+          Política de atraso: {{ nomePolitica() }}
         </a>
       </div>
 

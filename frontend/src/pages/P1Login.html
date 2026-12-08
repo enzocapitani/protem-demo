@@ -1,42 +1,10 @@
-<div class="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-  <!-- Painel da marca (só no desktop). A logo fica no formulário, sobre o fundo claro -->
-  <aside class="relative hidden overflow-hidden bg-brand-navy p-12 text-white lg:flex lg:flex-col lg:justify-between">
-    <div class="relative z-10 max-w-md pb-40">
-      <p class="font-mono text-xs uppercase tracking-[0.16em] text-brand-gold">Acervo escolar</p>
-      <p class="mt-4 font-display text-5xl font-semibold leading-[1.05] tracking-tight text-white">
-        Cada equipamento no lugar certo, com quem precisa.
-      </p>
-      <p class="mt-5 text-base text-white/65">
-        Peça projetores, notebooks e kits de laboratório pelo catálogo. A retirada e a devolução são registradas pelo QR
-        code de cada item.
-      </p>
-    </div>
-
-    <!-- Etiquetas de patrimônio decorativas -->
-    <div class="pointer-events-none absolute -right-20 bottom-16 flex rotate-[-8deg] flex-col gap-3" aria-hidden="true">
-      @for (etiqueta of etiquetas; track etiqueta.codigo) {
-        <div class="flex w-72 items-center gap-4 rounded-card bg-brand-gold px-4 py-3 text-brand-navy" [style.margin-left.px]="etiqueta.recuo">
-          <div class="min-w-0">
-            <p class="font-mono text-[0.6875rem] uppercase tracking-[0.14em] opacity-70">Patrimônio</p>
-            <p class="font-mono text-lg font-semibold">{{ etiqueta.codigo }}</p>
-          </div>
-          <p class="ml-auto truncate text-xs font-medium">{{ etiqueta.nome }}</p>
-        </div>
-      }
-    </div>
-
-    <p class="relative z-10 font-mono text-xs text-white/60">Gestão de empréstimos · {{ ano }}</p>
-  </aside>
-
+<div class="min-h-screen bg-bg">
   <!-- Formulário -->
-  <main class="relative flex flex-col justify-center px-5 py-12 sm:px-12">
-    <div class="mx-auto w-full max-w-sm">
-      <div class="mb-10 flex flex-col gap-2">
-        <app-brand-logo variante="wordmark" [tamanho]="34" />
-        <span class="text-sm text-text-muted">Plataforma Web de Empréstimos</span>
-      </div>
+  <main class="flex min-h-screen flex-col justify-center px-5 py-12">
+    <div class="card mx-auto w-full max-w-sm p-6 sm:p-8">
+      <app-brand-logo class="mb-8" variante="horizontal" [tamanho]="44" [comSubtitulo]="true" />
 
-      <h1 class="font-display text-3xl font-semibold tracking-tight">Entrar</h1>
+      <h1 class="font-display text-2xl font-semibold tracking-tight">Entrar</h1>
       <p class="mt-1.5 text-sm text-text-muted">Use seu e-mail institucional ou sua matrícula.</p>
 
       @if (mensagemErro()) {

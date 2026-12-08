@@ -26,19 +26,10 @@ export class P1Login {
   readonly mostrarSenha = signal(false);
   readonly mensagemErro = signal<string | null>(null);
 
-  readonly ano = new Date().getFullYear();
-
   readonly demos = [
     {perfil: 'aluno' as const, rotulo: 'Aluno', nome: 'Camila Cristina'},
     {perfil: 'professor' as const, rotulo: 'Professor', nome: 'Gustavo Machado'},
     {perfil: 'responsavel' as const, rotulo: 'Responsável', nome: 'Enzo Capiel'},
-  ];
-
-  // Decoração do painel lateral
-  readonly etiquetas = [
-    {codigo: 'NX-0001', nome: 'Projetor Epson', recuo: 40},
-    {codigo: 'NX-0006', nome: 'Kit Arduino', recuo: 0},
-    {codigo: 'NX-0013', nome: 'Microscópio', recuo: 64},
   ];
 
   alternarVisibilidadeSenha() {

@@ -34,6 +34,10 @@ export class ResponsavelLayout {
   private readonly router = inject(Router);
 
   readonly drawerAberto = signal(false);
+  /** Nome da política de atraso em vigor, como aparece em Configurações. */
+  readonly nomePolitica = computed(
+    () => ({simples: 'simples', intermediaria: 'intermediária', rigida: 'rígida'})[this.store.configuracao().politicaAtraso],
+  );
   readonly iniciais = computed(() => iniciais(this.store.usuarioLogado()?.nome));
 
   /** Rota atual, para acender o item do menu (inclusive telas sem entrada própria). */

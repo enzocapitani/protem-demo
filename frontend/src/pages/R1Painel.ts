@@ -4,7 +4,6 @@ import {ProtemStore} from '../store/protem.store';
 import {MatIconModule} from '@angular/material/icon';
 import {formatDateShort, formatRelativeTime, parseDate} from '../lib/date-utils';
 import {StatusBadge} from '../components/status-badge/status-badge';
-import {BrandLogo} from '../components/brand-logo/brand-logo';
 import {plural} from '../lib/categoria-utils';
 import {atrasados, devolucoesDeHoje, emprestadosNoPrazo, maisPedidos, taxaDeAtraso, usoDoAcervo} from '../lib/resumo-painel';
 
@@ -32,7 +31,7 @@ const DIAS_DO_RESUMO = 30;
 @Component({
   selector: 'app-r1-painel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatIconModule, StatusBadge, BrandLogo],
+  imports: [RouterLink, MatIconModule, StatusBadge],
   templateUrl: './R1Painel.html',
 })
 export class R1Painel {

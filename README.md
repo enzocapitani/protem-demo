@@ -38,7 +38,7 @@ npm run servir
 
 ## Usando a aplicação
 
-O endereço `/` abre a landing page, com os pacotes e o botão "Acessar plataforma"; o login fica em `/login`.
+O endereço `/` abre a landing page, com o "Como funciona" e o botão "Acessar plataforma"; o login fica em `/login`.
 
 Na tela de login, o bloco **"Acesso rápido de demonstração"** entra com um clique. Todas as contas usam a senha `123456`.
 
