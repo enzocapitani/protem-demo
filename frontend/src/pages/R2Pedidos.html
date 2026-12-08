@@ -4,6 +4,17 @@
       <h1 class="page-title">Pedidos</h1>
       <p class="page-subtitle">Empréstimos para aprovar e retirar, e devoluções para receber.</p>
     </div>
+    <div class="input-group w-full sm:w-80">
+      <mat-icon class="icon-sm" svgIcon="search" />
+      <input
+        type="search"
+        class="input"
+        [value]="termoBusca()"
+        (input)="termoBusca.set($any($event.target).value)"
+        placeholder="Item, patrimônio ou pessoa"
+        aria-label="Buscar nos pedidos"
+      />
+    </div>
   </header>
 
   @if (feedbackMensagem()) {
@@ -66,6 +77,8 @@
           </li>
         }
       </ul>
+    } @else if (buscando()) {
+      <p class="px-6 py-10 text-center text-sm text-text-muted">Nenhum pedido para analisar com essa busca.</p>
     } @else {
       <div class="empty">
         <mat-icon class="icon-xl" svgIcon="inbox" />
@@ -104,6 +117,8 @@
           </li>
         }
       </ul>
+    } @else if (buscando()) {
+      <p class="px-6 py-10 text-center text-sm text-text-muted">Nenhum pedido aguardando retirada com essa busca.</p>
     } @else {
       <p class="px-6 py-10 text-center text-sm text-text-muted">Nenhum pedido aprovado aguardando retirada.</p>
     }
@@ -111,7 +126,13 @@
 
   } @else {
   <!-- Devoluções: o que está com alguém agora, do mais urgente para o menos -->
-  @if (totalDevolucoes() === 0) {
+  @if (totalDevolucoes() === 0 && buscando()) {
+    <section class="card empty">
+      <mat-icon class="icon-xl" svgIcon="search" />
+      <p class="empty-title">Nada encontrado</p>
+      <p class="empty-text">Nenhuma devolução com esse item, patrimônio ou pessoa.</p>
+    </section>
+  } @else if (totalDevolucoes() === 0) {
     <section class="card empty">
       <mat-icon class="icon-xl" svgIcon="task_alt" />
       <p class="empty-title">Nada para devolver</p>
